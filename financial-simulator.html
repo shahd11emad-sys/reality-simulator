@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Simulator | Reality Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px 15px 30px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.navbar {
+    max-width: 1100px;
+    margin: 0 auto 25px;
+    padding: 15px 20px;
+    background: #1c293b;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.navbar a {
+    color: #55d6be;
+    text-decoration: none;
+    margin-right: 12px;
+    font-size: 14px;
+}
+
+.navbar button {
+    background: #d9534f;
+    color: white;
+    padding: 9px 14px;
+    margin: 0;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+h1, h2 {
+    color: #55d6be;
+}
+
+.note {
+    color: #bdc8d8;
+    line-height: 1.7;
+}
+
+.panel {
+    background: #1c293b;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.grid, .results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #45546b;
+    border-radius: 7px;
+    background: #101827;
+    color: white;
+}
+
+button {
+    background: #55d6be;
+    color: #101827;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.continue-button {
+    display: none;
+    width: 100%;
+    background: #55d6be;
+    color: #101827;
+    padding: 16px;
+    font-size: 16px;
+    border-radius: 8px;
+    margin-top: 25px;
+}
+.result-card {
+    background: #26364b;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.result-card p {
+    color: #bdc8d8;
+}
+
+.result-card h2 {
+    font-size: 23px;
+    overflow-wrap: anywhere;
+}
+
+.info {
+    background: #173a3c;
+    color: #b8eee4;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.warning {
+    color: #f2c879;
+}
+
+.error {
+    background: #512d35;
+    color: #ffd5d5;
+}
+
+@media(max-width: 600px) {
+    .panel {
+        padding: 18px;
+    }
+
+    .navbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <span id="userGreeting" style="margin-left:10px;"></span>
+    </div>
+
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="business-information.html">Business Info</a>
+        <a href="budget-allocation.html">Budget</a>
+        <a href="scenario-comparison.html">Scenarios</a>
+        <a href="reports.html">Reports</a>
+        <button type="button" id="logoutButton">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+<h1>Financial Simulator</h1>
+
+<p class="note">
+Calculate your expected business revenue, expenses,
+profitability, break-even point and estimated return on investment.
+All amounts are in EGP.
+</p>
+
+<div class="panel">
+
+    <h2>Business Financial Inputs</h2>
+
+    <div id="businessNotice" class="info"></div>
+
+    <div class="grid">
+
+        <div>
+            <label>Expected Customers Per Day</label>
+            <input type="number" id="customers" min="0" step="any" required>
+        </div>
+
+        <div>
+            <label>Average Customer Bill (EGP)</label>
+            <input type="number" id="bill" min="0" step="any" required>
+        </div>
+
+        <div>
+            <label>Operating Days Per Month</label>
+            <input type="number" id="days" min="1" max="31" step="1" required>
+        </div>
+
+        <div>
+            <label>Monthly Rent (EGP)</label>
+            <input type="number" id="rent" min="0" step="any" required>
+        </div>
+
+        <div>
+            <label>Monthly Salaries (EGP)</label>
+            <input type="number" id="salaries" min="0" step="any" required>
+        </div>
+
+        <div>
+            <label>Monthly Utilities (EGP)</label>
+            <input type="number" id="utilities" min="0" step="any" required>
+        </div>
+
+        <div>
+            <label>Monthly Marketing (EGP)</label>
+            <input type="number" id="marketing" min="0" step="any" value="0" required>
+        </div>
+
+        <div>
+            <label>Other Monthly Fixed Costs (EGP)</label>
+            <input type="number" id="other" min="0" step="any" value="0" required>
+        </div>
+
+        <div>
+            <label>Variable Cost Per Customer (EGP)</label>
+            <input type="number" id="variable" min="0" step="any" value="0" required>
+        </div>
+
+        <div>
+            <label>Initial Investment (EGP)</label>
+            <input type="number" id="investment" min="0" step="any" required>
+        </div>
+
+    </div>
+
+    <button type="button" id="calculateButton">
+        Calculate Financial Results
+    </button>
+
+</div>
+
+<div class="panel">
+
+    <h2>Financial Results</h2>
+
+    <div class="results">
+
+        <div class="result-card">
+            <p>Monthly Revenue</p>
+            <h2 id="revenue">0 EGP</h2>
+        </div>
+
+        <div class="result-card">
+            <p>Total Monthly Expenses</p>
+            <h2 id="expenses">0 EGP</h2>
+        </div>
+
+        <div class="result-card">
+            <p>Net Monthly Profit</p>
+            <h2 id="profit">0 EGP</h2>
+        </div>
+
+        <div class="result-card">
+            <p>Profit Margin</p>
+            <h2 id="margin">N/A</h2>
+        </div>
+
+        <div class="result-card">
+            <p>Break-even Customers / Month</p>
+            <h2 id="breakEven">N/A</h2>
+        </div>
+
+        <div class="result-card">
+            <p>Estimated Annual ROI</p>
+            <h2 id="roi">N/A</h2>
+        </div>
+
+    </div>
+
+    <p id="status" class="note"></p>
+    <p id="warning" class="note warning"></p>
+
+<button type="button" id="continueToScenarios" class="continue-button">
+    Continue to Scenario Comparison →
+</button>
+</div>
+
+</div>
+
+<script>
+
+// 1. Check login
+const loggedInUser = localStorage.getItem("loggedInUser");
+
+if (!loggedInUser) {
+    window.location.href = "login.html";
+} else {
+    try {
+        const user = JSON.parse(loggedInUser);
+
+        document.getElementById("userGreeting").textContent =
+            "Welcome, " + (user.fullName || user.name || "User");
+
+    } catch (error) {
+        localStorage.removeItem("loggedInUser");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        window.location.href = "login.html";
+    }
+}
+
+// 2. Logout
+document.getElementById("logoutButton").addEventListener("click", function() {
+
+    if (confirm("Are you sure you want to log out?")) {
+        localStorage.removeItem("loggedInUser");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        window.location.href = "index.html";
+    }
+
+});
+
+// 3. Load saved business information
+function loadBusinessInformation() {
+
+    const savedBusiness = localStorage.getItem("businessData");
+    const notice = document.getElementById("businessNotice");
+
+    if (!savedBusiness) {
+
+        notice.textContent =
+            "No saved business information was found. Please complete Business Information first.";
+
+        notice.classList.add("error");
+
+        document.getElementById("calculateButton").disabled = true;
+
+        return false;
+    }
+
+    try {
+
+        const business = JSON.parse(savedBusiness);
+
+        if (!business || typeof business !== "object") {
+            throw new Error("Invalid business data");
+        }
+
+        document.getElementById("customers").value =
+            business.customers ?? "";
+
+        document.getElementById("bill").value =
+            business.averageBill ?? "";
+
+        document.getElementById("days").value =
+            business.operatingDays ?? "";
+
+        document.getElementById("rent").value =
+            business.rent ?? "";
+
+        document.getElementById("salaries").value =
+            business.salaries ?? "";
+
+        document.getElementById("utilities").value =
+            business.utilities ?? "";
+
+        document.getElementById("investment").value =
+            business.budget ?? business.initialBudget ?? "";
+
+        notice.textContent =
+            "Business loaded: " +
+            (business.businessName || "Your Business") +
+            " | Type: " +
+            (business.businessType || "Not specified") +
+            ". Review all values before calculating.";
+
+        return true;
+
+    } catch (error) {
+
+        notice.textContent =
+            "The saved business information could not be read. Please return to Business Information and save it again.";
+
+        notice.classList.add("error");
+
+        document.getElementById("calculateButton").disabled = true;
+
+        return false;
+    }
+}
+
+// 4. Format money
+function formatMoney(number) {
+
+    return number.toLocaleString("en-US", {
+        maximumFractionDigits: 2
+    }) + " EGP";
+
+}
+
+// 5. Calculate financial results
+function calculateFinancials() {
+
+    const ids = [
+        "customers",
+        "bill",
+        "days",
+        "rent",
+        "salaries",
+        "utilities",
+        "marketing",
+        "other",
+        "variable",
+        "investment"
+    ];
+
+    const values = {};
+
+    for (const id of ids) {
+
+        const input = document.getElementById(id);
+
+        if (input.value.trim() === "") {
+            alert("Please complete all financial inputs.");
+            input.focus();
+            return;
+        }
+
+        values[id] = Number(input.value);
+
+        if (!Number.isFinite(values[id]) || values[id] < 0) {
+            alert("Please enter valid non-negative numbers.");
+            input.focus();
+            return;
+        }
+
+    }
+
+    if (!Number.isInteger(values.days) ||
+        values.days < 1 ||
+        values.days > 31) {
+
+        alert("Operating days must be a whole number between 1 and 31.");
+        return;
+    }
+
+    // Monthly customers
+    const monthlyCustomers =
+        values.customers * values.days;
+
+    // Monthly revenue
+    const revenue =
+        monthlyCustomers * values.bill;
+
+    // Monthly fixed costs
+    const fixedCosts =
+        values.rent +
+        values.salaries +
+        values.utilities +
+        values.marketing +
+        values.other;
+
+    // Monthly variable costs
+    const variableCosts =
+        monthlyCustomers * values.variable;
+
+    // Total monthly expenses
+    const expenses =
+        fixedCosts + variableCosts;
+
+    // Monthly net profit
+    const profit =
+        revenue - expenses;
+
+    // Profit margin
+    const margin =
+        revenue > 0
+        ? (profit / revenue) * 100
+        : null;
+
+    // Break-even customers per month
+    const contributionPerCustomer =
+        values.bill - values.variable;
+
+    let breakEven = null;
+
+    if (contributionPerCustomer > 0) {
+
+        breakEven = Math.ceil(
+            fixedCosts / contributionPerCustomer
+        );
+
+    }
+
+    // Estimated annual ROI
+    let annualROI = null;
+
+    if (values.investment > 0) {
+
+        annualROI =
+            (profit * 12 / values.investment) * 100;
+
+    }
+
+    // Display results
+    document.getElementById("revenue").textContent =
+        formatMoney(revenue);
+
+    document.getElementById("expenses").textContent =
+        formatMoney(expenses);
+
+    document.getElementById("profit").textContent =
+        formatMoney(profit);
+
+    document.getElementById("margin").textContent =
+        margin === null
+        ? "N/A"
+        : margin.toFixed(2) + "%";
+
+    document.getElementById("breakEven").textContent =
+        breakEven === null
+        ? "N/A"
+        : breakEven.toLocaleString("en-US");
+
+    document.getElementById("roi").textContent =
+        annualROI === null
+        ? "N/A"
+        : annualROI.toFixed(2) + "%";
+
+    // Business status
+    let statusText = "";
+
+    if (profit > 0) {
+        statusText =
+            "Your business is profitable in this estimate.";
+    } else if (profit === 0) {
+        statusText =
+            "Your business is at the estimated monthly break-even point.";
+    } else {
+        statusText =
+            "Your business is making an estimated monthly loss.";
+    }
+
+    document.getElementById("status").textContent =
+        statusText;
+
+    document.getElementById("warning").textContent =
+        "Important: This is an estimate. Taxes, financing, depreciation and expenses not entered are excluded. Initial equipment, furniture and setup costs are not counted as monthly expenses. Monthly marketing is entered separately from the initial marketing budget. Annual ROI assumes the same monthly profit continues for 12 months.";
+
+    // Save results for other website pages
+    const results = {
+
+        monthlyCustomers: monthlyCustomers,
+
+        revenue: revenue,
+        monthlyRevenue: revenue,
+
+        fixedCosts: fixedCosts,
+        variableCosts: variableCosts,
+
+        expenses: expenses,
+        totalExpenses: expenses,
+        monthlyExpenses: expenses,
+
+        profit: profit,
+        netProfit: profit,
+        monthlyProfit: profit,
+
+        margin: margin,
+        profitMargin: margin,
+
+        breakEven: breakEven,
+        breakEvenCustomers: breakEven,
+        breakEvenCustomersPerMonth: breakEven,
+
+        roi: annualROI,
+        annualROI: annualROI,
+
+        initialInvestment: values.investment,
+
+        inputs: values,
+
+        calculatedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+        "financialResults",
+        JSON.stringify(results)
+    );
+    document.getElementById("continueToScenarios").style.display = "block";
+
+    alert("Financial results calculated and saved successfully!");
+
+}
+
+// 6. Connect calculation button
+document.getElementById("calculateButton").addEventListener(
+    "click",
+    calculateFinancials
+);
+document.getElementById("continueToScenarios").addEventListener(
+    "click",
+    function() {
+        const savedResults = localStorage.getItem("financialResults");
+
+        if (savedResults) {
+            window.location.href = "scenario-comparison.html";
+        } else {
+            alert("Please calculate your financial results first.");
+        }
+    }
+);
+// 7. Load information when page opens
+loadBusinessInformation();
+
+</script>
+
+</body>
+</html>

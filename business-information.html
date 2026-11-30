@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Information | Reality Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px 15px 30px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.navbar {
+    max-width: 1000px;
+    margin: 0 auto 20px;
+    padding: 15px 20px;
+    background: #1c293b;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.navbar a {
+    color: #55d6be;
+    text-decoration: none;
+    margin-right: 12px;
+    font-size: 14px;
+}
+
+.navbar button {
+    width: auto;
+    margin: 0;
+    padding: 9px 14px;
+    background: #d9534f;
+    color: white;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: #1c293b;
+    padding: 35px;
+    border-radius: 15px;
+}
+
+h1, h2 {
+    color: #55d6be;
+}
+
+p {
+    color: #bdc8d8;
+    line-height: 1.6;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #45546b;
+    border-radius: 7px;
+    background: #101827;
+    color: white;
+}
+
+textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #55d6be;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        padding: 22px;
+    }
+
+    .navbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <span id="userGreeting" style="margin-left:12px;"></span>
+    </div>
+
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="financial-simulator.html">Financial Simulator</a>
+        <a href="budget-allocation.html">Budget</a>
+        <a href="scenario-comparison.html">Scenarios</a>
+        <a href="reports.html">Reports</a>
+        <button type="button" id="logoutButton">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+<h1>Business Information</h1>
+
+<p>
+Enter your business details to start your simulation.
+Your selected business type will appear automatically.
+</p>
+
+<form id="businessForm">
+
+<h2>1. Basic Information</h2>
+
+<div class="form-grid">
+
+    <div class="field">
+        <label>Business Name</label>
+        <input name="businessName" type="text" required>
+    </div>
+
+    <div class="field">
+        <label>Business Type</label>
+        <select name="businessType" id="businessType" required>
+            <option value="">Select Type</option>
+            <option value="Cafe">Cafe</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Salon">Salon</option>
+            <option value="Clinic">Clinic</option>
+            <option value="Training Center">Training Center</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Country</label>
+        <input name="country" type="text"
+        placeholder="Example: Egypt" required>
+    </div>
+
+    <div class="field">
+        <label>City</label>
+        <input name="city" type="text" required>
+    </div>
+
+    <div class="field full">
+        <label>Business Description</label>
+        <textarea name="description"
+        placeholder="Describe your business idea"></textarea>
+    </div>
+
+</div>
+
+<h2>2. Financial Information</h2>
+
+<div class="form-grid">
+
+    <div class="field">
+        <label>Initial Budget (EGP)</label>
+        <input name="budget" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Monthly Rent (EGP)</label>
+        <input name="rent" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Equipment Cost (EGP)</label>
+        <input name="equipment" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Furniture Cost (EGP)</label>
+        <input name="furniture" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Marketing Budget (EGP)</label>
+        <input name="marketing" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Other Initial Expenses (EGP)</label>
+        <input name="otherExpenses" type="number" min="0" required>
+    </div>
+
+</div>
+
+<h2>3. Employees and Operations</h2>
+
+<div class="form-grid">
+
+    <div class="field">
+        <label>Number of Employees</label>
+        <input name="employees" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Total Monthly Salaries (EGP)</label>
+        <input name="salaries" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Expected Customers Per Day</label>
+        <input name="customers" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Average Customer Bill (EGP)</label>
+        <input name="averageBill" type="number" min="0" required>
+    </div>
+
+    <div class="field">
+        <label>Operating Days Per Month</label>
+        <input name="operatingDays" type="number"
+        min="1" max="31" required>
+    </div>
+
+    <div class="field">
+        <label>Monthly Utilities (EGP)</label>
+        <input name="utilities" type="number" min="0" required>
+    </div>
+
+</div>
+
+<button type="submit">Save Business Information</button>
+
+<button type="button" id="resetButton"
+style="background:#d9534f;color:white;">
+    Clear Form and Start Again
+</button>
+
+</form>
+</div>
+
+<script>
+
+// Check whether the user is logged in
+const loggedInUser = localStorage.getItem("loggedInUser");
+
+if (!loggedInUser) {
+    window.location.href = "login.html";
+} else {
+    try {
+        const user = JSON.parse(loggedInUser);
+        document.getElementById("userGreeting").textContent =
+            "Welcome, " + (user.fullName || user.name || "User");
+    } catch (error) {
+        window.location.href = "login.html";
+    }
+}
+
+// Logout
+document.getElementById("logoutButton").addEventListener("click", function() {
+    if (confirm("Are you sure you want to log out?")) {
+        localStorage.removeItem("loggedInUser");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        window.location.href = "index.html";
+    }
+});
+
+const businessTypeSelect = document.getElementById("businessType");
+const businessForm = document.getElementById("businessForm");
+
+const selectedBusiness = localStorage.getItem("selectedBusiness");
+
+// Automatically select business type
+if (selectedBusiness) {
+    businessTypeSelect.value = selectedBusiness;
+}
+
+// Restore saved information
+const savedBusiness = localStorage.getItem("businessData");
+
+if (savedBusiness) {
+    try {
+        const data = JSON.parse(savedBusiness);
+
+        Object.keys(data).forEach(key => {
+            const field = businessForm.elements.namedItem(key);
+
+            if (field && data[key] !== undefined) {
+                field.value = data[key];
+            }
+        });
+    } catch (error) {
+        console.error("Could not load saved business information.");
+    }
+}
+
+// Save business information
+businessForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const formData = new FormData(businessForm);
+    const businessData = Object.fromEntries(formData.entries());
+
+    businessData.initialBudget = businessData.budget;
+
+    localStorage.setItem(
+        "businessData",
+        JSON.stringify(businessData)
+    );
+
+    localStorage.setItem(
+        "selectedBusiness",
+        businessData.businessType
+    );
+    window.location.href = "financial-simulator.html";
+});
+
+// Clear project information
+document.getElementById("resetButton").addEventListener("click", function() {
+
+    const confirmReset = confirm(
+        "Are you sure you want to delete this project's saved information?"
+    );
+
+    if (!confirmReset) return;
+
+    localStorage.removeItem("businessData");
+    localStorage.removeItem("financialResults");
+    localStorage.removeItem("scenarioResults");
+    localStorage.removeItem("budgetAllocation");
+    localStorage.removeItem("businessDesign");
+
+    businessForm.reset();
+
+    const currentBusiness = localStorage.getItem("selectedBusiness");
+
+    if (currentBusiness) {
+        businessTypeSelect.value = currentBusiness;
+    }
+
+    alert("Project information has been cleared!");
+});
+
+</script>
+
+</body>
+</html>

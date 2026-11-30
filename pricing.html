@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing | Reality Simulator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.navbar {
+    background: #1c293b;
+    padding: 16px 20px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.navbar a {
+    color: #55d6be;
+    text-decoration: none;
+    margin-right: 12px;
+}
+
+h1, h2 { color: #55d6be; }
+
+.intro {
+    text-align: center;
+    margin-bottom: 35px;
+    line-height: 1.7;
+    color: #bdc8d8;
+}
+
+.plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: #1c293b;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #35465d;
+    display: flex;
+    flex-direction: column;
+}
+
+.card.featured {
+    border: 2px solid #55d6be;
+}
+
+.price {
+    font-size: 28px;
+    font-weight: bold;
+    color: #55d6be;
+    margin: 15px 0;
+}
+
+.card ul {
+    padding-left: 20px;
+    color: #bdc8d8;
+    line-height: 1.9;
+    flex-grow: 1;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 7px;
+    background: #55d6be;
+    color: #101827;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover { opacity: 0.85; }
+
+.note {
+    color: #f2c879;
+    background: #3b3425;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.6;
+    margin-top: 30px;
+}
+
+@media(max-width: 600px) {
+    .navbar { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="navbar">
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <div>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="financial-simulator.html">Financial Simulator</a>
+            <a href="reports.html">Reports</a>
+        </div>
+    </div>
+
+    <div class="intro">
+        <h1>Choose Your Business Report</h1>
+        <p>
+            Select the report that matches your business needs.
+            Get insights and make better business decisions.
+        </p>
+    </div>
+
+    <div class="plans">
+
+        <div class="card">
+            <h2>Basic Report</h2>
+            <p>For business owners who need a simple overview.</p>
+            <div class="price">EGP 499</div>
+            <ul>
+                <li>Business Overview</li>
+                <li>Revenue and Expenses</li>
+                <li>Estimated Net Profit</li>
+                <li>Basic Financial Summary</li>
+            </ul>
+            <button onclick="selectPlan('Basic Report', 499)">
+                Choose Basic
+            </button>
+        </div>
+
+        <div class="card featured">
+            <h2>Advanced Report</h2>
+            <p>For business owners who need deeper analysis.</p>
+            <div class="price">EGP 999</div>
+            <ul>
+                <li>Everything in Basic</li>
+                <li>Break-even Analysis</li>
+                <li>Profitability Analysis</li>
+                <li>Best, Expected and Worst Scenarios</li>
+                <li>Business Recommendations</li>
+            </ul>
+            <button onclick="selectPlan('Advanced Report', 999)">
+                Choose Advanced
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Professional Report</h2>
+            <p>A detailed report for important business decisions.</p>
+            <div class="price">EGP 1999</div>
+            <ul>
+                <li>Everything in Advanced</li>
+                <li>Detailed Financial Analysis</li>
+                <li>Investment and ROI Analysis</li>
+                <li>Risk Assessment</li>
+                <li>Detailed Recommendations</li>
+            </ul>
+            <button onclick="selectPlan('Professional Report', 1999)">
+                Choose Professional
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Business Consultant</h2>
+            <p>Additional consultation service.</p>
+            <div class="price">EGP 1500</div>
+            <ul>
+                <li>Request a Business Consultant</li>
+                <li>Discuss Your Business Plan</li>
+                <li>Review Business Challenges</li>
+                <li>Professional Guidance</li>
+                <li>Consultation Scheduling</li>
+            </ul>
+            <button onclick="selectPlan('Business Consultant', 1500)">
+                Choose Consultant
+            </button>
+        </div>
+
+    </div>
+
+    <div class="note">
+        These are proposed demonstration prices, not confirmed final prices.
+        Payment is not active yet. A secure payment provider must be
+        connected before accepting real customer payments.
+    </div>
+
+</div>
+
+<script>
+function selectPlan(name, price) {
+
+    const selectedPlan = {
+        name: name,
+        price: price,
+        currency: "EGP"
+    };
+
+    localStorage.setItem(
+        "selectedPlan",
+        JSON.stringify(selectedPlan)
+    );
+
+    window.location.href = "checkout.html";
+}
+</script>
+
+</body>
+</html>

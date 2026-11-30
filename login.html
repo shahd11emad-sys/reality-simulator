@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Reality Simulator</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: #1c293b;
+            padding: 40px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        h1 {
+            color: #55d6be;
+            text-align: center;
+        }
+
+        p {
+            text-align: center;
+            color: #bdc8d8;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border-radius: 7px;
+            border: 1px solid #45546b;
+            background: #101827;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #55d6be;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        a {
+            color: #55d6be;
+            text-decoration: none;
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 20px;
+            line-height: 2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h1>Welcome Back</h1>
+    <p>Login to your Reality Simulator account.</p>
+
+    <form id="loginForm">
+
+        <label>Email Address</label>
+        <input type="email" id="email"
+               placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" id="password"
+               placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <div class="links">
+        <a href="contact.html">Forgot Password?</a>
+        <br>
+        Don't have an account?
+        <a href="signup.html">Create Account</a>
+        <br>
+        <a href="index.html">Back to Home</a>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    const button = document.querySelector("#loginForm button[type=submit]");
+    button.disabled = true;
+
+    try {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not log in.");
+        }
+
+        // Start clean when a different person used this browser before
+        try {
+            const previous = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+            if (!previous || previous.email !== result.user.email) {
+                ["businessData","financialResults","scenarioResults","budgetAllocation","businessDesign","selectedBusiness","selectedPlan","currentOrder","customerOrders","currentConsultantRequest"].forEach(key => localStorage.removeItem(key));
+            }
+        } catch (error) {}
+
+        localStorage.removeItem("userAccount");
+        localStorage.setItem("loggedInUser", JSON.stringify({
+            fullName: result.user.fullName,
+            email: result.user.email
+        }));
+
+        window.location.href = "dashboard.html";
+
+    } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+    }
+
+});
+</script>
+
+</body>
+</html>

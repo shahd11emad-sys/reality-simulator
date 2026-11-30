@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | Reality Simulator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+header {
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1c293b;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h2 { color: #55d6be; }
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+header a {
+    color: #55d6be;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.welcome { padding: 45px 6% 25px; }
+
+.welcome h1 { font-size: 32px; }
+
+.welcome p {
+    color: #bdc8d8;
+    line-height: 1.6;
+}
+
+.business-section, .tools-section {
+    padding: 20px 6% 40px;
+}
+
+.business-grid, .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.business-card, .tool-card {
+    background: #1c293b;
+    padding: 25px;
+    border: 1px solid #35445a;
+    border-radius: 12px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.business-card:hover, .tool-card:hover {
+    transform: translateY(-5px);
+    border-color: #55d6be;
+}
+
+.emoji { font-size: 40px; }
+
+h3 { color: #55d6be; }
+
+p {
+    color: #bdc8d8;
+    line-height: 1.5;
+}
+
+button, .tool-link {
+    display: inline-block;
+    background: #55d6be;
+    color: #101827;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.tool-link { margin-top: 10px; }
+
+button:hover, .tool-link:hover { opacity: 0.85; }
+
+.section-title {
+    border-bottom: 1px solid #35445a;
+    padding-bottom: 12px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8292a8;
+}
+
+@media(max-width: 600px) {
+    .welcome h1 { font-size: 26px; }
+    header { align-items: flex-start; }
+    .header-actions { flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Reality Simulator</h2>
+
+    <div class="header-actions">
+        <span id="userName"></span>
+        <a href="#" onclick="logout(); return false;">Logout</a>
+    </div>
+</header>
+
+<section class="welcome">
+    <h1 id="welcomeMessage">Welcome to Your Dashboard!</h1>
+    <p>
+        Choose your business type and explore your business
+        simulation tools. Build your business before investing.
+    </p>
+</section>
+
+<section class="business-section">
+    <h2 class="section-title">Select Your Business Type</h2>
+
+    <div class="business-grid">
+
+        <div class="business-card">
+            <div class="emoji">☕</div>
+            <h3>Cafe</h3>
+            <p>Simulate your cafe business.</p>
+            <button onclick="selectBusiness('Cafe')">Select</button>
+        </div>
+
+        <div class="business-card">
+            <div class="emoji">🍽️</div>
+            <h3>Restaurant</h3>
+            <p>Plan your restaurant operations.</p>
+            <button onclick="selectBusiness('Restaurant')">Select</button>
+        </div>
+
+        <div class="business-card">
+            <div class="emoji">💇</div>
+            <h3>Salon</h3>
+            <p>Build and calculate your salon.</p>
+            <button onclick="selectBusiness('Salon')">Select</button>
+        </div>
+
+        <div class="business-card">
+            <div class="emoji">🏥</div>
+            <h3>Clinic</h3>
+            <p>Plan your clinic and expenses.</p>
+            <button onclick="selectBusiness('Clinic')">Select</button>
+        </div>
+
+        <div class="business-card">
+            <div class="emoji">🎓</div>
+            <h3>Training Center</h3>
+            <p>Simulate your training center.</p>
+            <button onclick="selectBusiness('Training Center')">Select</button>
+        </div>
+
+    </div>
+</section>
+
+<section class="tools-section">
+    <h2 class="section-title">Business Tools</h2>
+
+    <div class="tools-grid">
+
+        <div class="tool-card">
+            <div class="emoji">📝</div>
+            <h3>Business Information</h3>
+            <p>Enter your business details and investment data.</p>
+            <a class="tool-link" href="business-information.html">Open</a>
+        </div>
+
+        <div class="tool-card">
+            <div class="emoji">💰</div>
+            <h3>Financial Simulator</h3>
+            <p>Calculate revenue, expenses, and profit.</p>
+            <a class="tool-link" href="financial-simulator.html">Open</a>
+        </div>
+
+        <div class="tool-card">
+            <div class="emoji">📊</div>
+            <h3>Budget Allocation</h3>
+            <p>Organize your initial investment budget.</p>
+            <a class="tool-link" href="budget-allocation.html">Open</a>
+        </div>
+
+        <div class="tool-card">
+            <div class="emoji">⚖️</div>
+            <h3>Scenario Comparison</h3>
+            <p>Compare different business possibilities.</p>
+            <a class="tool-link" href="scenario-comparison.html">Open</a>
+        </div>
+
+        <div class="tool-card">
+            <div class="emoji">🏠</div>
+            <h3>Design Simulator</h3>
+            <p>Arrange your business furniture and layout.</p>
+            <a class="tool-link" href="design-simulator.html">Open</a>
+        </div>
+
+        <div class="tool-card">
+            <div class="emoji">🤖</div>
+            <h3>AI Business Consultant</h3>
+            <p>Ask questions about your business.</p>
+            <a class="tool-link" href="ai-consultant.html">Open</a>
+        </div>
+
+        <div class="tool-card">
+            <div class="emoji">📑</div>
+            <h3>Business Reports</h3>
+            <p>View your business and financial reports.</p>
+            <a class="tool-link" href="reports.html">Open</a>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    Reality Simulator | Business Simulation Platform
+</footer>
+
+<script>
+
+// Check whether a user is logged in
+const loggedInUser = localStorage.getItem("loggedInUser");
+
+if (!loggedInUser) {
+    window.location.replace("login.html");
+} else {
+    const user = JSON.parse(loggedInUser);
+
+    document.getElementById("userName").textContent =
+        "Hello, " + user.fullName;
+
+    document.getElementById("welcomeMessage").textContent =
+        "Welcome, " + user.fullName + "!";
+}
+
+// Make sure the server session is still valid
+fetch("/api/auth/me").then(response => {
+    if (response.status === 401) {
+        localStorage.removeItem("loggedInUser");
+        window.location.replace("login.html");
+    }
+}).catch(() => {});
+
+// Logout function
+function logout() {
+    const confirmLogout = confirm("Are you sure you want to logout?");
+
+    if (!confirmLogout) return;
+
+    localStorage.removeItem("loggedInUser");
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+
+    window.location.href = "index.html";
+}
+
+// Select a new business
+function selectBusiness(type) {
+
+    const confirmNew = confirm(
+        "Start a new " + type + " project?\n\n" +
+        "This will replace the currently saved project data."
+    );
+
+    if (!confirmNew) return;
+
+    const keysToRemove = [
+        "businessData",
+        "financialResults",
+        "scenarioResults",
+        "budgetAllocation",
+        "businessDesign"
+    ];
+
+    keysToRemove.forEach(key => {
+        localStorage.removeItem(key);
+    });
+
+    localStorage.setItem("selectedBusiness", type);
+
+    window.location.href = "business-information.html";
+}
+
+</script>
+
+</body>
+</html>

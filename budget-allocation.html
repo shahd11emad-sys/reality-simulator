@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Allocation | Reality Simulator</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        h1, h2 { color: #55d6be; }
+
+        .panel {
+            background: #1c293b;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #45546b;
+            border-radius: 7px;
+            background: #101827;
+            color: white;
+        }
+
+        button {
+            background: #55d6be;
+            color: #101827;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .result {
+            background: #26364b;
+            padding: 18px;
+            border-radius: 9px;
+            margin-top: 15px;
+        }
+
+        .bar {
+            height: 12px;
+            background: #45546b;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .fill {
+            height: 100%;
+            background: #55d6be;
+            width: 0%;
+        }
+
+        .good { color: #55d6be; }
+        .bad { color: #ff8585; }
+        .note { color: #bdc8d8; }
+
+        .navbar {
+            max-width: 950px;
+            margin: 0 auto 25px;
+            padding: 15px 20px;
+            background: #1c293b;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .navbar a {
+            color: #55d6be;
+            text-decoration: none;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        .navbar button {
+            background: #d9534f;
+            color: white;
+            padding: 9px 14px;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <span id="userGreeting" style="margin-left:10px;"></span>
+    </div>
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="business-information.html">Business Info</a>
+        <a href="financial-simulator.html">Financial Simulator</a>
+        <a href="design-simulator.html">Design</a>
+        <a href="scenario-comparison.html">Scenarios</a>
+        <a href="reports.html">Reports</a>
+        <button type="button" id="logoutButton">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <h1>Budget Allocation Simulator</h1>
+    <p class="note">
+        Distribute your initial investment across different
+        business expenses.
+    </p>
+
+    <div class="panel">
+
+        <div id="budgetNotice" class="result note" style="margin-top:0;"></div>
+
+        <h2>Initial Business Budget</h2>
+
+        <label>Total Available Budget (EGP)</label>
+        <input type="number" id="budget" min="0" value="500000">
+
+        <h2>Budget Distribution</h2>
+
+        <div class="grid">
+
+            <div>
+                <label>Equipment (EGP)</label>
+                <input type="number" id="equipment" min="0" value="150000">
+            </div>
+
+            <div>
+                <label>Furniture (EGP)</label>
+                <input type="number" id="furniture" min="0" value="80000">
+            </div>
+
+            <div>
+                <label>Rent Deposit (EGP)</label>
+                <input type="number" id="rent" min="0" value="60000">
+            </div>
+
+            <div>
+                <label>Marketing (EGP)</label>
+                <input type="number" id="marketing" min="0" value="30000">
+            </div>
+
+            <div>
+                <label>Licenses and Setup (EGP)</label>
+                <input type="number" id="setup" min="0" value="20000">
+            </div>
+
+            <div>
+                <label>Initial Supplies (EGP)</label>
+                <input type="number" id="supplies" min="0" value="40000">
+            </div>
+
+            <div>
+                <label>Operating Reserve (EGP)</label>
+                <input type="number" id="reserve" min="0" value="120000">
+            </div>
+
+        </div>
+
+        <button onclick="calculateBudget(true)">Analyze Budget</button>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Budget Analysis</h2>
+
+        <div class="result">
+            <p>Total Allocated Budget</p>
+            <h2 id="allocated">0 EGP</h2>
+        </div>
+
+        <div class="result">
+            <p>Remaining Budget</p>
+            <h2 id="remaining">0 EGP</h2>
+        </div>
+
+        <div class="result">
+            <p>Budget Usage</p>
+            <h2 id="usage">0%</h2>
+            <div class="bar">
+                <div class="fill" id="progress"></div>
+            </div>
+        </div>
+
+        <div class="result">
+            <h3 id="status">Waiting for analysis...</h3>
+            <p id="message" class="note"></p>
+        </div>
+
+        <div id="breakdown"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Login check and logout
+    (function () {
+        let user = null;
+
+        try {
+            user = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+        } catch (error) {
+            user = null;
+        }
+
+        if (!user || !user.email) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        document.getElementById("userGreeting").textContent =
+            "Welcome, " + (user.fullName || user.name || "User");
+
+        document.getElementById("logoutButton").addEventListener("click", function () {
+            if (confirm("Are you sure you want to log out?")) {
+                localStorage.removeItem("loggedInUser");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+                window.location.href = "index.html";
+            }
+        });
+    })();
+
+
+    function calculateBudget(save) {
+
+        const categories = [
+            "equipment", "furniture", "rent",
+            "marketing", "setup", "supplies", "reserve"
+        ];
+
+        const budget = Number(document.getElementById("budget").value);
+
+        if (!Number.isFinite(budget) || budget <= 0) {
+            alert("Enter a budget greater than zero.");
+            return;
+        }
+
+        let total = 0;
+        const values = {};
+
+        for (const category of categories) {
+
+            const value = Number(
+                document.getElementById(category).value
+            );
+
+            if (!Number.isFinite(value) || value < 0) {
+                alert("Please enter valid non-negative amounts.");
+                return;
+            }
+
+            values[category] = value;
+            total += value;
+        }
+
+        const remaining = budget - total;
+        const usage = (total / budget) * 100;
+
+        const money = number =>
+            number.toLocaleString("en-US", {
+                maximumFractionDigits: 2
+            }) + " EGP";
+
+        document.getElementById("allocated").textContent = money(total);
+        document.getElementById("remaining").textContent = money(remaining);
+
+        document.getElementById("usage").textContent =
+            usage.toFixed(2) + "%";
+
+        document.getElementById("progress").style.width =
+            Math.min(usage, 100) + "%";
+
+        const status = document.getElementById("status");
+        const message = document.getElementById("message");
+
+        if (remaining > 0) {
+            status.textContent = "Budget is within the available limit.";
+            status.className = "good";
+            message.textContent =
+                "You still have " + money(remaining) + " available.";
+        } else if (remaining === 0) {
+            status.textContent = "Your entire budget has been allocated.";
+            status.className = "good";
+            message.textContent = "No remaining funds are available.";
+        } else {
+            status.textContent = "Warning: Budget exceeded!";
+            status.className = "bad";
+            message.textContent =
+                "You need an additional " + money(Math.abs(remaining)) + ".";
+        }
+
+        const names = {
+            equipment: "Equipment",
+            furniture: "Furniture",
+            rent: "Rent Deposit",
+            marketing: "Marketing",
+            setup: "Licenses and Setup",
+            supplies: "Initial Supplies",
+            reserve: "Operating Reserve"
+        };
+
+        const breakdown = document.getElementById("breakdown");
+        breakdown.replaceChildren();
+
+        const title = document.createElement("h2");
+        title.textContent = "Allocation Breakdown";
+        breakdown.appendChild(title);
+
+        for (const category of categories) {
+
+            const percentage = (values[category] / budget) * 100;
+
+            const box = document.createElement("div");
+            box.className = "result";
+
+            const name = document.createElement("strong");
+            name.textContent = names[category];
+
+            const line = document.createElement("p");
+            line.textContent =
+                money(values[category]) + " — " + percentage.toFixed(2) + "%";
+
+            box.appendChild(name);
+            box.appendChild(line);
+            breakdown.appendChild(box);
+        }
+
+        // Save only when the user presses "Analyze Budget"
+        if (save) {
+            localStorage.setItem("budgetAllocation", JSON.stringify({
+                budget,
+                allocated: total,
+                remaining,
+                usage,
+                categories: values
+            }));
+
+            document.getElementById("budgetNotice").textContent =
+                "Budget analysis saved.";
+        }
+    }
+
+    // Fill the form from saved data when the page opens
+    function loadSavedBudget() {
+
+        const notice = document.getElementById("budgetNotice");
+
+        function read(key) {
+            try {
+                return JSON.parse(localStorage.getItem(key) || "null");
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function setValue(id, value) {
+            const number = Number(value);
+
+            if (value !== undefined && value !== "" && Number.isFinite(number)) {
+                document.getElementById(id).value = number;
+            }
+        }
+
+        const savedBudget = read("budgetAllocation");
+        const business = read("businessData");
+
+        if (savedBudget && savedBudget.categories) {
+
+            setValue("budget", savedBudget.budget);
+
+            Object.keys(savedBudget.categories).forEach(id => {
+                if (document.getElementById(id)) {
+                    setValue(id, savedBudget.categories[id]);
+                }
+            });
+
+            notice.textContent = "Your saved budget analysis was loaded.";
+
+        } else if (business) {
+
+            setValue("budget", business.initialBudget ?? business.budget);
+            setValue("equipment", business.equipment);
+            setValue("furniture", business.furniture);
+            setValue("rent", business.rent);
+            setValue("marketing", business.marketing);
+            setValue("setup", business.otherExpenses);
+
+            // These two are not collected in Business Information
+            document.getElementById("supplies").value = 0;
+            document.getElementById("reserve").value = 0;
+
+            notice.textContent =
+                "Loaded from your Business Information (" +
+                (business.businessName || "your business") +
+                "). Supplies and Operating Reserve are not in that form, so enter them yourself, then press Analyze Budget to save.";
+
+        } else {
+
+            notice.textContent =
+                "No saved business information was found. These are example values. Complete Business Information first to use your own numbers.";
+        }
+
+        calculateBudget(false);
+    }
+
+    loadSavedBudget();
+
+</script>
+
+</body>
+</html>

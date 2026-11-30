@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Orders | Reality Simulator</title>
+
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #0b1220;
+    color: white;
+}
+
+.container { max-width: 1100px; margin: auto; }
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+h1, h2 { color: #20c9b5; }
+
+a { color: #20c9b5; text-decoration: none; }
+
+.subtitle { color: #aab6c8; margin: 15px 0 25px; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.stat, .order {
+    background: #111d30;
+    border: 1px solid #26374d;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.stat span { display: block; color: #aab6c8; margin-bottom: 10px; }
+.stat strong { font-size: 24px; color: #20c9b5; }
+
+.order h3 { color: #20c9b5; overflow-wrap: anywhere; }
+.order p { line-height: 1.7; overflow-wrap: anywhere; }
+
+button, select {
+    padding: 11px 14px;
+    border: 0;
+    border-radius: 6px;
+    margin: 5px 5px 5px 0;
+    font-weight: bold;
+}
+
+button {
+    background: #20c9b5;
+    color: #07131c;
+    cursor: pointer;
+}
+
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+select {
+    background: #0b1220;
+    color: white;
+    border: 1px solid #46566c;
+    min-width: 180px;
+}
+
+.message { color: #f2c879; margin: 15px 0; line-height: 1.6; }
+
+.status { color: #f2c879; font-weight: bold; }
+
+.controls {
+    border-top: 1px solid #35465d;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+@media(max-width: 600px) {
+    body { padding: 15px; }
+}
+
+#loginBox { display:none; background:#111d30; border:1px solid #26374d; border-radius:10px; padding:20px; margin:20px 0; max-width:420px; }
+#loginBox input { width:100%; padding:12px; margin:10px 0; border-radius:7px; border:1px solid #46566c; background:#0b1220; color:white; }
+.logout-link { cursor:pointer; margin-left:15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h2>REALITY SIMULATOR</h2>
+    <a href="dashboard.html">Back to Dashboard</a>
+</header>
+
+<h1>Admin Orders Dashboard</h1>
+<p class="subtitle">
+Manage customer orders, payment records and order status.
+</p>
+
+<div class="stats">
+    <div class="stat">
+        <span>Total Orders</span>
+        <strong id="total">0</strong>
+    </div>
+    <div class="stat">
+        <span>Demo Payments</span>
+        <strong id="paid">0</strong>
+    </div>
+    <div class="stat">
+        <span>Pending Payments</span>
+        <strong id="pending">0</strong>
+    </div>
+    <div class="stat">
+        <span>Completed Orders</span>
+        <strong id="completed">0</strong>
+    </div>
+</div>
+
+<div id="loginBox">
+    <h3>Admin Login</h3>
+    <p>Enter the admin password to continue.</p>
+    <input type="password" id="adminPassword" placeholder="Admin password">
+    <button type="button" id="adminLoginButton">Login</button>
+</div>
+
+<button onclick="loadOrders()">Refresh Orders</button>
+<a class="logout-link" onclick="adminLogout()">Logout</a>
+
+<p class="message" id="message"></p>
+<div id="orders"></div>
+
+</div>
+
+<script>
+const orderStatuses = [
+    "Demo Completed",
+    "Pending",
+    "Processing",
+    "Completed",
+    "Cancelled"
+];
+
+
+function showLogin() {
+    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("orders").replaceChildren();
+    document.getElementById("message").textContent =
+        "Admin login required.";
+}
+
+document.getElementById("adminLoginButton").addEventListener("click", async () => {
+    const message = document.getElementById("message");
+
+    try {
+        const response = await fetch("/api/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                password: document.getElementById("adminPassword").value
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Login failed.");
+        }
+
+        document.getElementById("adminPassword").value = "";
+        document.getElementById("loginBox").style.display = "none";
+        loadOrders();
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+});
+
+async function adminLogout() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    showLogin();
+}
+
+async function loadOrders() {
+    const container = document.getElementById("orders");
+    const message = document.getElementById("message");
+
+    container.replaceChildren();
+    message.textContent = "Loading orders...";
+
+    try {
+        const response = await fetch("/api/admin/orders");
+
+        if (response.status === 401) {
+            showLogin();
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not load orders.");
+        }
+
+        const orders = result.orders;
+
+        document.getElementById("total").textContent = orders.length;
+
+        document.getElementById("paid").textContent =
+            orders.filter(o =>
+                o.paymentStatus === "Demo Payment Successful"
+            ).length;
+
+        document.getElementById("pending").textContent =
+            orders.filter(o =>
+                !o.paymentStatus || o.paymentStatus === "Not Paid"
+            ).length;
+
+        document.getElementById("completed").textContent =
+            orders.filter(o => o.orderStatus === "Completed").length;
+
+        if (!orders.length) {
+            message.textContent = "No orders have been recorded yet.";
+            return;
+        }
+
+        orders.slice().reverse().forEach(order => {
+            const card = document.createElement("section");
+            card.className = "order";
+
+            const title = document.createElement("h3");
+            title.textContent = "Order: " + order.orderId;
+            card.appendChild(title);
+
+            const fields = [
+                ["Customer", order.customer?.name],
+                ["Email", order.customer?.email],
+                ["Service", order.service],
+                ["Amount", order.amount + " EGP"],
+                ["Payment Status", order.paymentStatus || "Not Paid"],
+                ["Created At", order.paidAt || order.createdAt || "Not available"]
+            ];
+
+            fields.forEach(([label, value]) => {
+                const p = document.createElement("p");
+                p.textContent = label + ": " + (value ?? "Not available");
+                card.appendChild(p);
+            });
+
+            const status = document.createElement("p");
+            status.className = "status";
+            status.textContent =
+                "Current Order Status: " + (order.orderStatus || "Pending");
+            card.appendChild(status);
+
+            const controls = document.createElement("div");
+            controls.className = "controls";
+
+            const label = document.createElement("label");
+            label.textContent = "Update Order Status: ";
+            controls.appendChild(label);
+
+            const select = document.createElement("select");
+
+            orderStatuses.forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+
+            select.value = orderStatuses.includes(order.orderStatus)
+                ? order.orderStatus
+                : "Demo Completed";
+
+            controls.appendChild(select);
+
+            const saveButton = document.createElement("button");
+            saveButton.textContent = "Save Status";
+
+            saveButton.addEventListener("click", async () => {
+                saveButton.disabled = true;
+                saveButton.textContent = "Saving...";
+
+                try {
+                    const updateResponse = await fetch(
+                        "/api/admin/orders/" +
+                        encodeURIComponent(order.orderId) +
+                        "/status",
+                        {
+                            method: "PATCH",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                orderStatus: select.value
+                            })
+                        }
+                    );
+
+                    if (updateResponse.status === 401) {
+                        showLogin();
+                        return;
+                    }
+
+                    const updateResult = await updateResponse.json();
+
+                    if (!updateResponse.ok || !updateResult.success) {
+                        throw new Error(
+                            updateResult.message || "Could not update status."
+                        );
+                    }
+
+                    message.textContent = "Order status updated successfully.";
+                    await loadOrders();
+
+                } catch (error) {
+                    message.textContent = error.message;
+                    saveButton.disabled = false;
+                    saveButton.textContent = "Save Status";
+                }
+            });
+
+            controls.appendChild(saveButton);
+            card.appendChild(controls);
+            container.appendChild(card);
+        });
+
+        message.textContent = "Orders loaded successfully.";
+
+    } catch (error) {
+        message.textContent =
+            error.message + " Make sure the server is running.";
+    }
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>

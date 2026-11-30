@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders | Reality Simulator</title>
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #0b1220;
+    color: white;
+}
+
+.container { max-width: 1000px; margin: 30px auto; }
+
+header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.logo { color: #20c9b5; font-size: 22px; font-weight: bold; }
+a { color: #20c9b5; text-decoration: none; }
+.subtitle { color: #aab6c8; line-height: 1.6; }
+
+.order {
+    background: #111d30;
+    border: 1px solid #26374d;
+    border-radius: 12px;
+    padding: 22px;
+    margin: 18px 0;
+    overflow-wrap: anywhere;
+}
+
+.order h2 { color: #20c9b5; font-size: 19px; }
+
+.details { line-height: 2; color: #d4deeb; }
+.details strong { color: #20c9b5; }
+
+.status {
+    padding: 12px;
+    background: #1b2a40;
+    border-radius: 8px;
+    color: #f2c879;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #20c9b5;
+    color: #07131c;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.message { color: #f2c879; line-height: 1.7; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">REALITY SIMULATOR</div>
+    <a href="dashboard.html">Back to Dashboard</a>
+</header>
+
+<h1>My Orders</h1>
+<p class="subtitle">View your payments and track your orders.</p>
+
+<button onclick="loadOrders()">Refresh Orders</button>
+
+<p id="message" class="message"></p>
+<div id="ordersContainer"></div>
+
+</div>
+
+<script>
+async function loadOrders() {
+
+    const user = JSON.parse(
+        localStorage.getItem("loggedInUser") || "null"
+    );
+
+    const message = document.getElementById("message");
+    const container = document.getElementById("ordersContainer");
+
+    container.replaceChildren();
+
+    if (!user || !user.email) {
+        message.textContent = "Please log in first.";
+        return;
+    }
+
+    message.textContent = "Loading orders...";
+
+    try {
+
+        const response = await fetch("/api/orders");
+
+        if (response.status === 401) {
+            localStorage.removeItem("loggedInUser");
+            window.location.replace("login.html");
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error("Unable to load orders.");
+        }
+
+        if (!result.orders || result.orders.length === 0) {
+            message.textContent = "No orders found.";
+            return;
+        }
+
+        result.orders.slice().reverse().forEach(order => {
+
+            const card = document.createElement("section");
+            card.className = "order";
+
+            const heading = document.createElement("h2");
+            heading.textContent = "Order: " + order.orderId;
+            card.appendChild(heading);
+
+            const details = document.createElement("div");
+            details.className = "details";
+
+            const fields = [
+                ["Service", order.service],
+                ["Customer", order.customer.name],
+                ["Email", order.customer.email],
+                ["Amount", order.amount + " EGP"],
+                ["Payment Date", order.paidAt || order.createdAt || "Not available"]
+            ];
+
+            fields.forEach(([label, value]) => {
+                const p = document.createElement("p");
+                const strong = document.createElement("strong");
+
+                strong.textContent = label + ": ";
+                p.appendChild(strong);
+                p.appendChild(document.createTextNode(value || "-"));
+
+                details.appendChild(p);
+            });
+
+            card.appendChild(details);
+
+            const status = document.createElement("div");
+            status.className = "status";
+            status.textContent =
+                "Payment: " + order.paymentStatus +
+                " | Order: " + order.orderStatus;
+
+            card.appendChild(status);
+            container.appendChild(card);
+        });
+
+        message.textContent = "Orders loaded successfully.";
+
+    } catch (error) {
+        message.textContent =
+            error.message + " Please check the server.";
+    }
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>

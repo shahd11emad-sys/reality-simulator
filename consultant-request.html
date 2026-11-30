@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Consultant Request</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1220;
+    color: white;
+    padding: 25px;
+}
+
+.container {
+    max-width: 700px;
+    margin: 35px auto;
+}
+
+.card {
+    background: #111d30;
+    border: 1px solid #26374d;
+    border-radius: 14px;
+    padding: 28px;
+}
+
+h1 {
+    color: #20c9b5;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #aab6c8;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin: 16px 0 7px;
+    color: #dce5ef;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    border: 1px solid #40516a;
+    background: #1b2a40;
+    color: white;
+}
+
+input:read-only {
+    opacity: .8;
+    cursor: not-allowed;
+}
+
+textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+button {
+    margin-top: 22px;
+    padding: 14px 22px;
+    background: #20c9b5;
+    color: #07131c;
+    border: 0;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+#message {
+    margin-top: 15px;
+    line-height: 1.6;
+}
+
+a {
+    color: #20c9b5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<h1>Business Consultant Request</h1>
+
+<p class="subtitle">
+Tell us about your business and the consultation you need.
+</p>
+
+<form id="requestForm">
+
+<label>Customer Name</label>
+<input name="customerName" required>
+
+<label>Email Address</label>
+<input name="customerEmail" type="email" readonly required>
+
+<label>Business Name</label>
+<input name="businessName" required>
+
+<label>Business Type</label>
+<input name="businessType" required>
+
+<label>Consultation Type</label>
+<select name="consultationType" required>
+<option value="">Select consultation</option>
+<option>Business Strategy</option>
+<option>Financial Planning</option>
+<option>Marketing Strategy</option>
+<option>Business Growth</option>
+<option>Other</option>
+</select>
+
+<label>Tell us about your needs</label>
+<textarea name="consultationDetails" required></textarea>
+
+<label>Preferred Contact Method</label>
+<select name="contactMethod" required>
+<option value="">Select contact method</option>
+<option>Email</option>
+<option>Phone</option>
+<option>Online Meeting</option>
+</select>
+
+<button id="submitButton" type="submit">
+Submit Request
+</button>
+
+<p id="message" role="status"></p>
+
+</form>
+</div>
+</div>
+
+<script>
+
+const form = document.getElementById("requestForm");
+const button = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
+function getLoggedInUser() {
+    try {
+        return JSON.parse(
+            localStorage.getItem("loggedInUser") || "null"
+        );
+    } catch (error) {
+        return null;
+    }
+}
+
+const user = getLoggedInUser();
+
+if (!user || !user.email) {
+
+    window.location.replace("login.html");
+
+} else {
+
+    form.elements.customerEmail.value =
+        String(user.email).trim().toLowerCase();
+
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const currentUser = getLoggedInUser();
+
+    if (!currentUser || !currentUser.email) {
+        message.textContent = "Please log in first.";
+        return;
+    }
+
+    const data = Object.fromEntries(
+        new FormData(form).entries()
+    );
+
+    data.customerEmail =
+        String(currentUser.email).trim().toLowerCase();
+
+    button.disabled = true;
+    message.textContent = "Submitting your request...";
+
+    try {
+
+        const response = await fetch(
+            "/api/consultant-requests",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }
+        );
+
+        if (response.status === 401) {
+            localStorage.removeItem("loggedInUser");
+            window.location.replace("login.html");
+            return;
+        }
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Request submission failed."
+            );
+        }
+
+        const savedRequest = result.request;
+
+        if (!savedRequest) {
+            throw new Error("The server did not return the request.");
+        }
+
+        localStorage.setItem(
+            "currentConsultantRequest",
+            JSON.stringify({
+                requestId: savedRequest.requestId,
+                customerName: savedRequest.customerName,
+                customerEmail: savedRequest.customerEmail,
+                businessName: savedRequest.businessName,
+                businessType: savedRequest.businessType,
+                consultationType: savedRequest.consultationType,
+                contactMethod: savedRequest.contactMethod,
+                requestStatus: savedRequest.requestStatus
+            })
+        );
+
+        window.location.href =
+            "consultant-confirmation.html";
+
+    } catch (error) {
+
+        message.textContent =
+            error.message + " Please try again.";
+
+        button.disabled = false;
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

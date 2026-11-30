@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment | Reality Simulator</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#101827;color:white;padding:25px}
+.container{max-width:650px;margin:30px auto}
+.card{background:#1c293b;border:1px solid #35465d;border-radius:12px;padding:25px}
+h1,h2{color:#55d6be}
+label{display:block;margin:15px 0 7px}
+input{width:100%;padding:13px;background:#101827;border:1px solid #46566c;border-radius:7px;color:white}
+button{width:100%;padding:14px;background:#55d6be;color:#101827;border:0;border-radius:7px;font-weight:bold;margin-top:20px;cursor:pointer}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #35465d}
+.warning{background:#3b3425;color:#ffd27a;padding:12px;border-radius:7px;margin-top:15px}
+#error{color:#ff9999}
+a{color:#55d6be}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<h1>Reality Simulator</h1>
+<h2>Secure Demo Checkout</h2>
+
+<div class="row"><span>Service</span><strong id="service">-</strong></div>
+<div class="row"><span>Customer</span><strong id="customer">-</strong></div>
+<div class="row"><span>Total</span><strong id="amount">-</strong></div>
+
+<div class="warning">
+DEMO ONLY. No real money is charged.
+Use the fictional demo card only.
+</div>
+
+<form id="paymentForm">
+<label>Cardholder Name</label>
+<input id="cardName" required>
+
+<label>Demo Card Number</label>
+<input id="cardNumber" maxlength="19" placeholder="4242 4242 4242 4242" required>
+
+<label>Expiry Date (MM/YY)</label>
+<input id="expiry" maxlength="5" placeholder="12/30" required>
+
+<label>Demo CVV</label>
+<input id="cvv" maxlength="3" placeholder="123" required>
+
+<p id="error"></p>
+<button id="payButton" type="submit">Pay Now</button>
+</form>
+
+<p><a href="pricing.html">Back to Pricing</a></p>
+</div>
+</div>
+
+<script>
+const order = JSON.parse(
+ localStorage.getItem("currentOrder") || "null"
+);
+
+if(!order || !order.customer || !order.customer.email){
+ alert("Please select a service first.");
+ location.href="pricing.html";
+}
+
+if(order){
+ document.getElementById("service").textContent=order.service;
+ document.getElementById("customer").textContent=order.customer.name;
+ document.getElementById("amount").textContent=order.amount+" EGP";
+ document.getElementById("cardName").value=order.customer.name;
+}
+
+// Convert Arabic-Indic digits (٠-٩) to English digits so any keyboard works
+function toEnglishDigits(text){
+ return String(text)
+  .replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x0660)
+  .replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x06F0);
+}
+
+document.getElementById("cardNumber").addEventListener("input",function(){
+ const digits=toEnglishDigits(this.value).replace(/\D/g,"").slice(0,16);
+ this.value=digits.replace(/(.{4})/g,"$1 ").trim();
+});
+
+document.getElementById("expiry").addEventListener("input",function(){
+ const digits=toEnglishDigits(this.value).replace(/\D/g,"").slice(0,4);
+ this.value=digits.length>2?
+ digits.slice(0,2)+"/"+digits.slice(2):digits;
+});
+
+document.getElementById("paymentForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const error=document.getElementById("error");
+ const button=document.getElementById("payButton");
+ error.textContent="";
+
+ const card=document.getElementById("cardNumber").value.replace(/\s/g,"");
+ const expiry=document.getElementById("expiry").value;
+ const cvv=toEnglishDigits(document.getElementById("cvv").value);
+
+ if(card!=="4242424242424242"){
+  error.textContent="Use demo card: 4242 4242 4242 4242";
+  return;
+ }
+
+ if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)){
+  error.textContent="Enter expiry in MM/YY format.";
+  return;
+ }
+
+ const [month,shortYear]=expiry.split("/").map(Number);
+ const now=new Date();
+ const year=2000+shortYear;
+
+ if(year<now.getFullYear() ||
+ (year===now.getFullYear() && month<now.getMonth()+1)){
+  error.textContent="Expiry date must be in the future.";
+  return;
+ }
+
+ if(cvv!=="123"){
+  error.textContent="Use demo CVV: 123";
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="Processing...";
+
+ try{
+  const response=await fetch("/api/orders",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    orderId:order.orderId,
+    service:order.service,
+    amount:order.amount,
+    customer:order.customer
+   })
+  });
+
+  if(response.status===401){
+   localStorage.removeItem("loggedInUser");
+   location.href="login.html";
+   return;
+  }
+
+  const result=await response.json();
+
+  if(!response.ok || !result.success){
+   throw new Error(result.message || "Payment could not be saved.");
+  }
+
+  localStorage.setItem("currentOrder",JSON.stringify(result.order));
+  location.href="payment-success.html";
+
+ }catch(err){
+  error.textContent=err.message;
+  button.disabled=false;
+  button.textContent="Pay Now";
+ }
+});
+</script>
+</body>
+</html>

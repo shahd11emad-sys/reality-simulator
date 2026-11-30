@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consultation Confirmation | Reality Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1220;
+    color: white;
+    padding: 30px 15px;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 750px;
+    margin: 50px auto;
+}
+
+.card {
+    background: #111d30;
+    border: 1px solid #26374d;
+    border-radius: 14px;
+    padding: 30px;
+}
+
+.logo {
+    color: #20c9b5;
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+.success-icon {
+    width: 65px;
+    height: 65px;
+    background: #123e3b;
+    color: #20c9b5;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 38px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin-bottom: 12px;
+    font-size: 28px;
+}
+
+.subtitle {
+    color: #aab6c8;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.details {
+    background: #1b2a40;
+    padding: 20px;
+    border-radius: 10px;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+.details strong {
+    color: #20c9b5;
+}
+
+.status {
+    color: #f2c879;
+    font-weight: bold;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+a {
+    display: inline-block;
+    background: #20c9b5;
+    color: #07131c;
+    padding: 13px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a.secondary {
+    background: #26374d;
+    color: white;
+}
+
+.message {
+    color: #f2c879;
+    line-height: 1.7;
+}
+
+footer {
+    color: #8292a8;
+    text-align: center;
+    margin-top: 25px;
+    font-size: 12px;
+}
+
+.hidden {
+    display: none;
+}
+
+@media print {
+    body {
+        background: white;
+        color: #172033;
+    }
+
+    .card {
+        background: white;
+        border: 1px solid #ccc;
+    }
+
+    .subtitle,
+    footer {
+        color: #555;
+    }
+
+    .details {
+        background: #f0f4f8;
+        color: #172033;
+    }
+
+    .actions {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="logo">REALITY SIMULATOR</div>
+
+        <div id="confirmationContent">
+
+            <div class="success-icon">✓</div>
+
+            <h1>Request Submitted Successfully!</h1>
+
+            <p class="subtitle">
+                Thank you for submitting your Business Consultant request.
+                Your request has been saved successfully and is awaiting review.
+            </p>
+
+            <div class="details" id="requestDetails"></div>
+
+            <div class="actions">
+                <a href="dashboard.html">Back to Dashboard</a>
+                <a href="my-orders.html" class="secondary">My Orders</a>
+            </div>
+
+        </div>
+
+        <div id="missingRequest" class="hidden">
+
+            <h1>Request Not Found</h1>
+
+            <p class="message">
+                We could not find a consultation request in this browser.
+                Please submit your request again.
+            </p>
+
+            <div class="actions">
+                <a href="consultant-request.html">Submit a Request</a>
+                <a href="dashboard.html" class="secondary">Dashboard</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <footer>
+        Reality Simulator | Business Consultant Service
+    </footer>
+
+</div>
+
+<script>
+
+function readData(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key) || "null");
+    } catch (error) {
+        return null;
+    }
+}
+
+const user = readData("loggedInUser");
+const request = readData("currentConsultantRequest");
+
+if (!user) {
+
+    window.location.href = "login.html";
+
+} else if (
+    !request ||
+    String(request.customerEmail || "").toLowerCase() !==
+    String(user.email || "").toLowerCase()
+) {
+
+    document.getElementById("confirmationContent").classList.add("hidden");
+    document.getElementById("missingRequest").classList.remove("hidden");
+
+} else {
+
+    const details = document.getElementById("requestDetails");
+
+    const fields = [
+        ["Request Number", request.requestId],
+        ["Customer Name", request.customerName],
+        ["Email Address", request.customerEmail],
+        ["Business Name", request.businessName],
+        ["Business Type", request.businessType],
+        ["Consultation Topic", request.consultationType],
+        ["Preferred Contact", request.contactMethod],
+        ["Request Status", request.requestStatus]
+    ];
+
+    fields.forEach(([label, value]) => {
+
+        const line = document.createElement("p");
+        const strong = document.createElement("strong");
+
+        strong.textContent = label + ": ";
+
+        line.appendChild(strong);
+        line.appendChild(
+            document.createTextNode(value || "Not provided")
+        );
+
+        if (label === "Request Status") {
+            line.classList.add("status");
+        }
+
+        details.appendChild(line);
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

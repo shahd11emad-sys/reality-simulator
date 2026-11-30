@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reality Simulator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+        }
+
+        header {
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #29364a;
+        }
+
+        header h2 {
+            color: #55d6be;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 100px 20px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            color: #bdc8d8;
+            font-size: 18px;
+            line-height: 1.7;
+        }
+
+        button {
+            background: #55d6be;
+            color: #101827;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #35bda5;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>Reality Simulator</h2>
+        <span>
+            <a href="about.html" style="color:#bdc8d8;text-decoration:none;margin-right:16px">About</a>
+            <a href="login.html" style="color:#55d6be;text-decoration:none">Login</a>
+        </span>
+    </header>
+
+    <section class="hero">
+        <h1>Build Your Business Before You Build It</h1>
+
+        <p>
+            Simulate your business idea, calculate costs,
+            compare scenarios, and make smarter decisions
+            before investing your money.
+        </p>
+
+        <button onclick="window.location.href='signup.html'">
+    Start Your Journey
+</button>
+    </section>
+
+    <footer style="border-top:1px solid #29364a;padding:22px 8%;text-align:center;color:#8494a9;font-size:14px">
+        <a href="about.html" style="color:#8494a9;margin:0 10px;text-decoration:none">About</a>
+        <a href="contact.html" style="color:#8494a9;margin:0 10px;text-decoration:none">Contact</a>
+        <a href="privacy.html" style="color:#8494a9;margin:0 10px;text-decoration:none">Privacy Policy</a>
+        <a href="terms.html" style="color:#8494a9;margin:0 10px;text-decoration:none">Terms of Use</a>
+    </footer>
+
+    <script>
+        function startProject() {
+            alert("Welcome to Reality Simulator!");
+        }
+    </script>
+
+</body>
+</html>

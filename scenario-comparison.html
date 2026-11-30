@@ -1,0 +1,637 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scenario Comparison | Reality Simulator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px 15px 30px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.navbar {
+    max-width: 1100px;
+    margin: 0 auto 25px;
+    padding: 15px 20px;
+    background: #1c293b;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.navbar a {
+    color: #55d6be;
+    text-decoration: none;
+    margin-right: 12px;
+    font-size: 14px;
+}
+
+.navbar button {
+    background: #d9534f;
+    color: white;
+    padding: 9px 14px;
+    margin: 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+h1, h2 { color: #55d6be; }
+
+.panel {
+    background: #1c293b;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #45546b;
+    border-radius: 7px;
+    background: #101827;
+    color: white;
+}
+
+button {
+    background: #55d6be;
+    color: #101827;
+    border: none;
+    padding: 14px 25px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover { opacity: 0.85; }
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: #26364b;
+    padding: 22px;
+    border-radius: 10px;
+}
+
+.card h3 { color: #55d6be; }
+
+.card p { color: #bdc8d8; }
+
+.profit {
+    font-size: 23px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.best {
+    border: 2px solid #55d6be;
+}
+
+.note {
+    color: #bdc8d8;
+    line-height: 1.7;
+}
+
+.info {
+    background: #173a3c;
+    color: #b8eee4;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.error {
+    background: #512d35;
+    color: #ffd5d5;
+}
+
+.scenario-heading {
+    margin-top: 25px;
+}
+
+@media(max-width: 600px) {
+    .panel { padding: 18px; }
+
+    .navbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <span id="userGreeting" style="margin-left:10px;"></span>
+    </div>
+
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="business-information.html">Business Info</a>
+        <a href="financial-simulator.html">Financial Simulator</a>
+        <a href="budget-allocation.html">Budget</a>
+        <a href="reports.html">Reports</a>
+        <button type="button" id="logoutButton">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+<h1>Scenario Comparison</h1>
+
+<p class="note">
+Compare different business situations and understand
+how changes affect your expected monthly revenue,
+expenses and profit.
+</p>
+
+<div class="panel">
+
+    <h2>Base Business Data</h2>
+
+    <div id="businessNotice" class="info">
+        Loading your business information...
+    </div>
+
+    <div class="grid">
+
+        <div>
+            <label>Customers Per Day</label>
+            <input type="number" id="customers" min="0" step="any">
+        </div>
+
+        <div>
+            <label>Average Customer Bill (EGP)</label>
+            <input type="number" id="bill" min="0" step="any">
+        </div>
+
+        <div>
+            <label>Operating Days Per Month</label>
+            <input type="number" id="days" min="1" max="31" step="1">
+        </div>
+
+        <div>
+            <label>Monthly Fixed Costs (EGP)</label>
+            <input type="number" id="fixed" min="0" step="any">
+        </div>
+
+        <div>
+            <label>Variable Cost Per Customer (EGP)</label>
+            <input type="number" id="variable" min="0" step="any">
+        </div>
+
+    </div>
+
+    <h2 class="scenario-heading">Scenario Assumptions</h2>
+
+    <p class="note">
+        Enter percentage changes to test different business situations.
+        For example, 20 means a 20% increase, while -20 means a 20% decrease.
+    </p>
+
+    <div class="grid">
+
+        <div>
+            <label>Best Case: Customers Change (%)</label>
+            <input type="number" id="bestCustomers" value="30" step="any">
+        </div>
+
+        <div>
+            <label>Best Case: Price Change (%)</label>
+            <input type="number" id="bestPrice" value="10" step="any">
+        </div>
+
+        <div>
+            <label>Best Case: Cost Change (%)</label>
+            <input type="number" id="bestCost" value="-5" step="any">
+        </div>
+
+        <div>
+            <label>Expected Case: Customers Change (%)</label>
+            <input type="number" id="expectedCustomers" value="0" step="any">
+        </div>
+
+        <div>
+            <label>Expected Case: Price Change (%)</label>
+            <input type="number" id="expectedPrice" value="0" step="any">
+        </div>
+
+        <div>
+            <label>Expected Case: Cost Change (%)</label>
+            <input type="number" id="expectedCost" value="0" step="any">
+        </div>
+
+        <div>
+            <label>Worst Case: Customers Change (%)</label>
+            <input type="number" id="worstCustomers" value="-30" step="any">
+        </div>
+
+        <div>
+            <label>Worst Case: Price Change (%)</label>
+            <input type="number" id="worstPrice" value="-5" step="any">
+        </div>
+
+        <div>
+            <label>Worst Case: Cost Change (%)</label>
+            <input type="number" id="worstCost" value="15" step="any">
+        </div>
+
+    </div>
+
+    <button type="button" id="compareButton">
+        Compare Scenarios
+    </button>
+
+</div>
+
+<div class="panel">
+
+    <h2>Comparison Results</h2>
+
+    <div class="cards">
+
+        <div class="card" id="bestCard">
+            <h3>Best Case</h3>
+            <p>Monthly Revenue</p>
+            <h2 id="bestRevenue">-</h2>
+            <p>Monthly Expenses</p>
+            <h2 id="bestExpenses">-</h2>
+            <p>Net Monthly Profit</p>
+            <div class="profit" id="bestProfit">-</div>
+        </div>
+
+        <div class="card" id="expectedCard">
+            <h3>Expected Case</h3>
+            <p>Monthly Revenue</p>
+            <h2 id="expectedRevenue">-</h2>
+            <p>Monthly Expenses</p>
+            <h2 id="expectedExpenses">-</h2>
+            <p>Net Monthly Profit</p>
+            <div class="profit" id="expectedProfit">-</div>
+        </div>
+
+        <div class="card" id="worstCard">
+            <h3>Worst Case</h3>
+            <p>Monthly Revenue</p>
+            <h2 id="worstRevenue">-</h2>
+            <p>Monthly Expenses</p>
+            <h2 id="worstExpenses">-</h2>
+            <p>Net Monthly Profit</p>
+            <div class="profit" id="worstProfit">-</div>
+        </div>
+
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+        <h3>Scenario Analysis</h3>
+        <p id="analysis" class="note">
+            Enter your business assumptions and compare scenarios.
+        </p>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+// 1. Check login
+const loggedInUser = localStorage.getItem("loggedInUser");
+
+if (!loggedInUser) {
+    window.location.href = "login.html";
+} else {
+    try {
+        const user = JSON.parse(loggedInUser);
+
+        document.getElementById("userGreeting").textContent =
+            "Welcome, " + (user.fullName || user.name || "User");
+
+    } catch (error) {
+        localStorage.removeItem("loggedInUser");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        window.location.href = "login.html";
+    }
+}
+
+// 2. Logout
+document.getElementById("logoutButton").addEventListener("click", function() {
+
+    if (confirm("Are you sure you want to log out?")) {
+        localStorage.removeItem("loggedInUser");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+        window.location.href = "index.html";
+    }
+
+});
+
+// 3. Load business and financial data
+function loadBaseBusinessData() {
+
+    const savedBusiness = localStorage.getItem("businessData");
+    const savedFinancials = localStorage.getItem("financialResults");
+
+    const notice = document.getElementById("businessNotice");
+
+    if (!savedBusiness) {
+
+        notice.textContent =
+            "No business information found. Please complete Business Information first.";
+
+        notice.classList.add("error");
+        document.getElementById("compareButton").disabled = true;
+
+        return false;
+    }
+
+    try {
+
+        const business = JSON.parse(savedBusiness);
+        const financials = savedFinancials
+            ? JSON.parse(savedFinancials)
+            : null;
+
+        const financialInputs =
+            financials && financials.inputs
+            ? financials.inputs
+            : {};
+
+        document.getElementById("customers").value =
+            financialInputs.customers ?? business.customers ?? "";
+
+        document.getElementById("bill").value =
+            financialInputs.bill ?? business.averageBill ?? "";
+
+        document.getElementById("days").value =
+            financialInputs.days ?? business.operatingDays ?? "";
+
+        // Use fixed costs from Financial Simulator when available
+        const calculatedFixedCosts =
+            financials && Number.isFinite(Number(financials.fixedCosts))
+            ? Number(financials.fixedCosts)
+            : (
+                Number(business.rent || 0) +
+                Number(business.salaries || 0) +
+                Number(business.utilities || 0)
+            );
+
+        document.getElementById("fixed").value =
+            calculatedFixedCosts;
+
+        document.getElementById("variable").value =
+            financialInputs.variable ?? 0;
+
+        notice.textContent =
+            "Business loaded: " +
+            (business.businessName || "Your Business") +
+            " | Type: " +
+            (business.businessType || "Not specified") +
+            ". Values are loaded from your saved business and financial information. Review them before comparing.";
+
+        return true;
+
+    } catch (error) {
+
+        notice.textContent =
+            "Saved information could not be read. Please save your business information again.";
+
+        notice.classList.add("error");
+        document.getElementById("compareButton").disabled = true;
+
+        return false;
+    }
+}
+
+// 4. Format money
+function money(value) {
+
+    return value.toLocaleString("en-US", {
+        maximumFractionDigits: 2
+    }) + " EGP";
+
+}
+
+// 5. Compare scenarios
+function compareScenarios() {
+
+    const ids = [
+        "customers", "bill", "days", "fixed", "variable",
+        "bestCustomers", "bestPrice", "bestCost",
+        "expectedCustomers", "expectedPrice", "expectedCost",
+        "worstCustomers", "worstPrice", "worstCost"
+    ];
+
+    const v = {};
+
+    for (const id of ids) {
+
+        const input = document.getElementById(id);
+
+        if (input.value.trim() === "") {
+            alert("Please complete all fields.");
+            input.focus();
+            return;
+        }
+
+        v[id] = Number(input.value);
+
+        if (!Number.isFinite(v[id])) {
+            alert("Please enter valid numbers.");
+            input.focus();
+            return;
+        }
+
+    }
+
+    if (
+        v.customers < 0 ||
+        v.bill < 0 ||
+        v.fixed < 0 ||
+        v.variable < 0 ||
+        !Number.isInteger(v.days) ||
+        v.days < 1 ||
+        v.days > 31
+    ) {
+        alert("Please check your base business values.");
+        return;
+    }
+
+    const scenarios = ["best", "expected", "worst"];
+    const results = {};
+
+    for (const name of scenarios) {
+
+        const customerChange = v[name + "Customers"] / 100;
+        const priceChange = v[name + "Price"] / 100;
+        const costChange = v[name + "Cost"] / 100;
+
+        if (
+            customerChange < -1 ||
+            priceChange < -1 ||
+            costChange < -1
+        ) {
+            alert(
+                "Percentage changes cannot reduce customers, prices or costs below zero."
+            );
+            return;
+        }
+
+        // Adjust monthly customers
+        const monthlyCustomers =
+            v.customers * (1 + customerChange) * v.days;
+
+        // Adjust customer bill
+        const adjustedBill =
+            v.bill * (1 + priceChange);
+
+        // Adjust variable cost per customer
+        const adjustedVariableCost =
+            v.variable * (1 + costChange);
+
+        // Adjust monthly fixed costs
+        const adjustedFixedCosts =
+            v.fixed * (1 + costChange);
+
+        // Calculate revenue
+        const revenue =
+            monthlyCustomers * adjustedBill;
+
+        // Calculate expenses
+        const variableCosts =
+            monthlyCustomers * adjustedVariableCost;
+
+        const expenses =
+            adjustedFixedCosts + variableCosts;
+
+        // Calculate profit
+        const profit =
+            revenue - expenses;
+
+        results[name] = {
+            monthlyCustomers: monthlyCustomers,
+            revenue: revenue,
+            fixedCosts: adjustedFixedCosts,
+            variableCosts: variableCosts,
+            expenses: expenses,
+            profit: profit,
+            assumptions: {
+                customersChange: v[name + "Customers"],
+                priceChange: v[name + "Price"],
+                costChange: v[name + "Cost"]
+            }
+        };
+
+        // Display results
+        document.getElementById(name + "Revenue").textContent =
+            money(revenue);
+
+        document.getElementById(name + "Expenses").textContent =
+            money(expenses);
+
+        document.getElementById(name + "Profit").textContent =
+            money(profit);
+
+    }
+
+    // 6. Find the highest-profit scenario
+    const ranking = [...scenarios].sort(
+        (a, b) => results[b].profit - results[a].profit
+    );
+
+    document.getElementById("bestCard").classList.remove("best");
+    document.getElementById("expectedCard").classList.remove("best");
+    document.getElementById("worstCard").classList.remove("best");
+
+    document.getElementById(ranking[0] + "Card").classList.add("best");
+
+    const winner = ranking[0];
+
+    const expectedProfit = results.expected.profit;
+    const winnerProfit = results[winner].profit;
+
+    document.getElementById("analysis").textContent =
+        "The highest estimated profit is in the " +
+        winner.toUpperCase() +
+        " scenario, with " +
+        money(winnerProfit) +
+        ". Compared with the expected scenario, the difference is " +
+        money(winnerProfit - expectedProfit) +
+        ". These are estimates based on your assumptions, not guaranteed outcomes.";
+
+    // 7. Save results for Reports page
+    const scenarioData = {
+        best: results.best,
+        expected: results.expected,
+        worst: results.worst,
+        highestProfitScenario: winner,
+        base: {
+            customersPerDay: v.customers,
+            averageBill: v.bill,
+            operatingDays: v.days,
+            fixedCosts: v.fixed,
+            variableCostPerCustomer: v.variable
+        },
+        calculatedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+        "scenarioResults",
+        JSON.stringify(scenarioData)
+    );
+
+    alert("Scenario comparison completed and saved successfully!");
+
+}
+
+// 8. Connect button
+document.getElementById("compareButton").addEventListener(
+    "click",
+    compareScenarios
+);
+
+// 9. Load data when page opens
+loadBaseBusinessData();
+
+</script>
+
+</body>
+</html>

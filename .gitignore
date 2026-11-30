@@ -1,0 +1,21 @@
+# Secrets - never upload these
+.env
+.env.*
+!.env.example
+
+# Installed packages (restored with: npm install)
+node_modules/
+
+# Real customer data stays on the server
+data/*.json
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Power BI leftovers (not part of the website)
+[Content_Types].xml
+DataModel
+Report/
+*.pbix

@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Pending | Reality Simulator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.container {
+    max-width: 750px;
+    margin: 40px auto;
+}
+
+.navbar {
+    background: #1c293b;
+    padding: 16px 20px;
+    border-radius: 10px;
+}
+
+.navbar a {
+    color: #55d6be;
+    text-decoration: none;
+}
+
+.card {
+    background: #1c293b;
+    border: 1px solid #35465d;
+    border-radius: 12px;
+    padding: 30px;
+    margin-top: 25px;
+}
+
+h1, h2 { color: #55d6be; }
+
+.status {
+    display: inline-block;
+    background: #493d25;
+    color: #ffd27a;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #35465d;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #55d6be;
+    color: #101827;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.secondary {
+    background: #35465d;
+    color: white;
+}
+
+.note {
+    color: #f2c879;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="navbar">
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <span style="float:right;">
+            <a href="dashboard.html">Dashboard</a>
+        </span>
+    </div>
+
+    <div class="card">
+
+        <h1>Order Created Successfully</h1>
+
+        <p>Your order has been recorded.</p>
+
+        <span class="status">Pending Payment</span>
+
+        <h2>Order Details</h2>
+
+        <div class="row">
+            <span>Order ID</span>
+            <strong id="orderId">-</strong>
+        </div>
+
+        <div class="row">
+            <span>Service</span>
+            <strong id="serviceName">-</strong>
+        </div>
+
+        <div class="row">
+            <span>Customer</span>
+            <strong id="customerName">-</strong>
+        </div>
+
+        <div class="row">
+            <span>Email</span>
+            <strong id="customerEmail">-</strong>
+        </div>
+
+        <div class="row">
+            <span>Total Amount</span>
+            <strong id="amount" style="color:#55d6be;">-</strong>
+        </div>
+
+        <div class="row">
+            <span>Payment Status</span>
+            <strong style="color:#ffd27a;">Not Paid</strong>
+        </div>
+
+        <div class="note">
+            This is a demonstration order only.
+            No money has been charged.
+            Your service will become available after a real payment
+            provider is connected and payment is verified.
+        </div>
+
+        <button onclick="window.location.href='pricing.html'">
+            Back to Pricing
+        </button>
+
+        <button class="secondary"
+            onclick="window.location.href='dashboard.html'">
+            Return to Dashboard
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+const order = JSON.parse(
+    localStorage.getItem("currentOrder") || "null"
+);
+
+if (!order) {
+
+    alert("No order was found. Please select a service first.");
+    window.location.href = "pricing.html";
+
+} else {
+
+    document.getElementById("orderId").textContent =
+        order.orderId;
+
+    document.getElementById("serviceName").textContent =
+        order.service;
+
+    document.getElementById("customerName").textContent =
+        order.customer.name;
+
+    document.getElementById("customerEmail").textContent =
+        order.customer.email;
+
+    document.getElementById("amount").textContent =
+        order.amount + " " + order.currency;
+}
+</script>
+
+</body>
+</html>

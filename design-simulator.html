@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Design Simulator | Reality Simulator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1, h2 {
+            color: #55d6be;
+        }
+
+        .panel {
+            background: #1c293b;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input {
+            width: 90px;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #45546b;
+            background: #101827;
+            color: white;
+        }
+
+        button {
+            background: #55d6be;
+            color: #101827;
+            border: none;
+            padding: 12px 17px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #35bda5;
+        }
+
+        .furniture-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .workspace {
+            overflow: auto;
+            background: #26364b;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        #room {
+            position: relative;
+            width: 600px;
+            height: 420px;
+            max-width: none;
+            background-color: #f0e9dc;
+            background-image:
+                linear-gradient(#d9d0c2 1px, transparent 1px),
+                linear-gradient(90deg, #d9d0c2 1px, transparent 1px);
+            background-size: 30px 30px;
+            border: 5px solid #55d6be;
+            overflow: hidden;
+        }
+
+        .item {
+            position: absolute;
+            min-width: 65px;
+            min-height: 55px;
+            padding: 8px;
+            background: #55d6be;
+            color: #101827;
+            border: 2px solid #167b70;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .item.selected {
+            outline: 3px solid #ffbd59;
+        }
+
+        .item .emoji {
+            font-size: 23px;
+        }
+
+        .hint {
+            color: #bdc8d8;
+            line-height: 1.6;
+        }
+
+        #message {
+            color: #55d6be;
+            margin-top: 15px;
+        }
+
+        .navbar {
+            max-width: 1100px;
+            margin: 0 auto 25px;
+            padding: 15px 20px;
+            background: #1c293b;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .navbar a {
+            color: #55d6be;
+            text-decoration: none;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        .navbar button {
+            background: #d9534f;
+            color: white;
+            padding: 9px 14px;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <span id="userGreeting" style="margin-left:10px;"></span>
+    </div>
+    <div>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="business-information.html">Business Info</a>
+        <a href="financial-simulator.html">Financial Simulator</a>
+        <a href="budget-allocation.html">Budget</a>
+        <a href="scenario-comparison.html">Scenarios</a>
+        <a href="reports.html">Reports</a>
+        <button type="button" id="logoutButton">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <h1>2D Design Simulator</h1>
+
+    <p class="hint">
+        Design your business space by adding furniture
+        and moving items inside the room.
+    </p>
+
+    <div class="panel">
+
+        <h2>1. Room Dimensions</h2>
+
+        <div class="controls">
+            <label>
+                Width (meters)
+                <input type="number" id="roomWidth"
+                       value="10" min="3" max="12">
+            </label>
+
+            <label>
+                Length (meters)
+                <input type="number" id="roomLength"
+                       value="7" min="3" max="10">
+            </label>
+
+            <button onclick="updateRoom()">
+                Update Room
+            </button>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>2. Add Furniture</h2>
+
+        <div class="furniture-buttons">
+            <button onclick="addItem('Table')">🪑 Table</button>
+            <button onclick="addItem('Chair')">💺 Chair</button>
+            <button onclick="addItem('Sofa')">🛋️ Sofa</button>
+            <button onclick="addItem('Desk')">🖥️ Desk</button>
+            <button onclick="addItem('Counter')">🧾 Counter</button>
+            <button onclick="addItem('Equipment')">⚙️ Equipment</button>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>3. Your Business Layout</h2>
+
+        <p class="hint">
+            Drag the furniture with your mouse to move it.
+            Click an item to select it.
+        </p>
+
+        <div class="workspace">
+            <div id="room"></div>
+        </div>
+
+        <div class="controls" style="margin-top:20px;">
+            <button onclick="deleteSelected()">
+                Delete Selected Item
+            </button>
+
+            <button onclick="saveDesign()">
+                Save Design
+            </button>
+
+            <button onclick="clearDesign()">
+                Clear All
+            </button>
+        </div>
+
+        <p id="message">
+            Your design is ready.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Login check and logout
+    (function () {
+        let user = null;
+
+        try {
+            user = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+        } catch (error) {
+            user = null;
+        }
+
+        if (!user || !user.email) {
+            window.location.replace("login.html");
+            return;
+        }
+
+        document.getElementById("userGreeting").textContent =
+            "Welcome, " + (user.fullName || user.name || "User");
+
+        document.getElementById("logoutButton").addEventListener("click", function () {
+            if (confirm("Are you sure you want to log out?")) {
+                localStorage.removeItem("loggedInUser");
+        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+                window.location.href = "index.html";
+            }
+        });
+    })();
+
+
+    const room = document.getElementById("room");
+
+    const furniture = {
+        Table: "🪑",
+        Chair: "💺",
+        Sofa: "🛋️",
+        Desk: "🖥️",
+        Counter: "🧾",
+        Equipment: "⚙️"
+    };
+
+    let selectedItem = null;
+    let itemCounter = 0;
+
+    function updateRoom() {
+
+        const width = Number(
+            document.getElementById("roomWidth").value
+        );
+
+        const length = Number(
+            document.getElementById("roomLength").value
+        );
+
+        if (
+            !Number.isInteger(width) ||
+            !Number.isInteger(length) ||
+            width < 3 || width > 12 ||
+            length < 3 || length > 10
+        ) {
+            alert("Width must be 3–12m and length 3–10m.");
+            return;
+        }
+
+        room.style.width = (width * 60) + "px";
+        room.style.height = (length * 60) + "px";
+
+        document.querySelectorAll(".item").forEach(item => {
+            item.style.left = Math.min(
+                parseFloat(item.style.left) || 0,
+                room.clientWidth - item.offsetWidth
+            ) + "px";
+
+            item.style.top = Math.min(
+                parseFloat(item.style.top) || 0,
+                room.clientHeight - item.offsetHeight
+            ) + "px";
+        });
+
+        document.getElementById("message").textContent =
+            "Room updated: " + width + "m × " + length + "m.";
+
+    }
+
+    // Finds an empty place in the room for a new item
+    function findFreeSpot(newItem) {
+
+        const width = newItem.offsetWidth;
+        const height = newItem.offsetHeight;
+        const gap = 10;
+
+        const others = Array.from(room.querySelectorAll(".item"))
+            .filter(element => element !== newItem)
+            .map(element => ({
+                left: parseFloat(element.style.left) || 0,
+                top: parseFloat(element.style.top) || 0,
+                width: element.offsetWidth,
+                height: element.offsetHeight
+            }));
+
+        for (let top = gap; top + height <= room.clientHeight; top += 20) {
+            for (let left = gap; left + width <= room.clientWidth; left += 20) {
+
+                const overlaps = others.some(other =>
+                    left < other.left + other.width + gap &&
+                    left + width + gap > other.left &&
+                    top < other.top + other.height + gap &&
+                    top + height + gap > other.top
+                );
+
+                if (!overlaps) {
+                    return { left, top };
+                }
+            }
+        }
+
+        // The room is full: place it in the corner and tell the user
+        document.getElementById("message").textContent =
+            "The room is full. Make the room bigger to place more items without overlap.";
+
+        return { left: gap, top: gap };
+    }
+
+    function addItem(type, saved = null) {
+
+        const item = document.createElement("div");
+        item.className = "item";
+
+        const emoji = document.createElement("span");
+        emoji.className = "emoji";
+        emoji.textContent = furniture[type];
+
+        const label = document.createElement("span");
+        label.textContent = type;
+
+        item.appendChild(emoji);
+        item.appendChild(label);
+
+        item.dataset.type = type;
+
+        // Temporary position, so the item can be measured
+        item.style.left = "0px";
+        item.style.top = "0px";
+        room.appendChild(item);
+
+        if (saved) {
+            item.style.left = saved.left + "px";
+            item.style.top = saved.top + "px";
+        } else {
+            const spot = findFreeSpot(item);
+            item.style.left = spot.left + "px";
+            item.style.top = spot.top + "px";
+        }
+
+        itemCounter++;
+
+        item.addEventListener("pointerdown", function(event) {
+
+            selectedItem = item;
+
+            document.querySelectorAll(".item").forEach(element => {
+                element.classList.remove("selected");
+            });
+
+            item.classList.add("selected");
+
+            const startX = event.clientX;
+            const startY = event.clientY;
+
+            const initialLeft = parseFloat(item.style.left);
+            const initialTop = parseFloat(item.style.top);
+
+            item.setPointerCapture(event.pointerId);
+
+            function moveItem(e) {
+
+                const newLeft = Math.max(0, Math.min(
+                    room.clientWidth - item.offsetWidth,
+                    initialLeft + e.clientX - startX
+                ));
+
+                const newTop = Math.max(0, Math.min(
+                    room.clientHeight - item.offsetHeight,
+                    initialTop + e.clientY - startY
+                ));
+
+                item.style.left = newLeft + "px";
+                item.style.top = newTop + "px";
+            }
+
+            function stopMoving() {
+                item.removeEventListener("pointermove", moveItem);
+                item.removeEventListener("pointerup", stopMoving);
+            }
+
+            item.addEventListener("pointermove", moveItem);
+            item.addEventListener("pointerup", stopMoving);
+        });
+    }
+
+    function deleteSelected() {
+
+        if (!selectedItem) {
+            alert("Please select an item first.");
+            return;
+        }
+
+        selectedItem.remove();
+        selectedItem = null;
+
+        document.getElementById("message").textContent =
+            "Selected item deleted.";
+    }
+
+    function saveDesign() {
+
+        const items = [];
+
+        document.querySelectorAll(".item").forEach(item => {
+            items.push({
+                type: item.dataset.type,
+                left: parseFloat(item.style.left),
+                top: parseFloat(item.style.top)
+            });
+        });
+
+        const design = {
+            width: document.getElementById("roomWidth").value,
+            length: document.getElementById("roomLength").value,
+            items: items
+        };
+
+        localStorage.setItem(
+            "businessDesign",
+            JSON.stringify(design)
+        );
+
+        document.getElementById("message").textContent =
+            "Your design has been saved successfully!";
+    }
+
+    function clearDesign() {
+
+        if (!confirm("Are you sure you want to clear the design?")) {
+            return;
+        }
+
+        room.innerHTML = "";
+        selectedItem = null;
+        itemCounter = 0;
+
+        localStorage.removeItem("businessDesign");
+
+        document.getElementById("message").textContent =
+            "The design has been cleared.";
+    }
+
+    function loadDesign() {
+
+        const saved = localStorage.getItem("businessDesign");
+
+        if (!saved) {
+            updateRoom();
+            return;
+        }
+
+        const design = JSON.parse(saved);
+
+        document.getElementById("roomWidth").value = design.width;
+        document.getElementById("roomLength").value = design.length;
+
+        updateRoom();
+
+        design.items.forEach(item => {
+            addItem(item.type, item);
+        });
+    }
+
+    loadDesign();
+
+</script>
+
+</body>
+</html>

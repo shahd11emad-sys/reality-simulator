@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact | Reality Simulator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101827;color:#fff;line-height:1.7}
+header{padding:22px 8%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29364a;flex-wrap:wrap;gap:10px}
+header a.brand{color:#55d6be;font-size:22px;font-weight:bold;text-decoration:none}
+nav a{color:#bdc8d8;text-decoration:none;margin-left:18px}
+nav a:hover{color:#55d6be}
+main{max-width:820px;margin:0 auto;padding:45px 20px 60px}
+h1{font-size:34px;margin:0 0 8px}
+h2{color:#55d6be;font-size:20px;margin-top:32px}
+p,li{color:#c8d2e0}
+.updated{color:#8494a9;font-size:13px;margin-bottom:25px}
+footer{border-top:1px solid #29364a;padding:22px 8%;text-align:center;color:#8494a9;font-size:14px}
+footer a{color:#8494a9;margin:0 10px;text-decoration:none}
+footer a:hover{color:#55d6be}
+label{display:block;margin:16px 0 6px;color:#c8d2e0}
+input,textarea{width:100%;padding:13px;border-radius:8px;border:1px solid #34465e;background:#172438;color:#fff;font-size:15px;font-family:inherit}
+textarea{min-height:140px;resize:vertical}
+button{background:#55d6be;color:#101827;border:none;padding:14px 28px;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:20px}
+button:hover{background:#35bda5}
+button:disabled{opacity:.6;cursor:wait}
+#msg{margin-top:15px;min-height:22px}
+.ok{color:#55d6be}.bad{color:#ff8a8a}
+.card{background:#172438;border:1px solid #26374d;border-radius:12px;padding:20px;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+    <a class="brand" href="index.html">Reality Simulator</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+<main>
+<h1>Contact Us</h1>
+<p class="updated">Questions, feedback or a request about your data? Send us a message.</p>
+<form id="contactForm">
+<label for="name">Your name</label>
+<input id="name" maxlength="80" required>
+<label for="email">Your email</label>
+<input id="email" type="email" maxlength="120" required>
+<label for="message">Message</label>
+<textarea id="message" maxlength="2000" required></textarea>
+<button type="submit" id="send">Send Message</button>
+<p id="msg"></p>
+</form>
+</main>
+<footer>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Use</a>
+    <div style="margin-top:10px">Reality Simulator | Business Simulation Platform</div>
+</footer>
+<script>
+const form=document.getElementById("contactForm");
+const msg=document.getElementById("msg");
+const btn=document.getElementById("send");
+try{
+  const u=JSON.parse(localStorage.getItem("loggedInUser")||"null");
+  if(u){document.getElementById("name").value=u.fullName||"";document.getElementById("email").value=u.email||"";}
+}catch(e){}
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  btn.disabled=true;msg.className="";msg.textContent="Sending...";
+  try{
+    const r=await fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:form.name.value,email:form.email.value,message:form.message.value})});
+    const j=await r.json();
+    if(!r.ok||!j.success)throw new Error(j.message||"Could not send your message.");
+    msg.className="ok";msg.textContent="Thank you! Your message was sent.";
+    form.message.value="";
+  }catch(err){msg.className="bad";msg.textContent=err.message;}
+  btn.disabled=false;
+});
+</script>
+</body>
+</html>

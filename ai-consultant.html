@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Business Consultant | Reality Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1220;
+    color: white;
+    min-height: 100vh;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    color: #20c9b5;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.back {
+    color: #20c9b5;
+    text-decoration: none;
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aab6c8;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.status {
+    background: #172438;
+    color: #20c9b5;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.chat-box {
+    background: #111d30;
+    border: 1px solid #26374d;
+    border-radius: 14px;
+    height: 430px;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.message {
+    max-width: 80%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.bot {
+    background: #1c3045;
+    align-self: flex-start;
+}
+
+.user {
+    background: #087f78;
+    align-self: flex-end;
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.suggestions button {
+    background: #172438;
+    color: #20c9b5;
+    border: 1px solid #20c9b5;
+    padding: 10px 13px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #34465e;
+    background: #172438;
+    color: white;
+    outline: none;
+}
+
+.send {
+    background: #20c9b5;
+    color: #07131c;
+    border: none;
+    padding: 0 25px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.note {
+    color: #8494a9;
+    font-size: 12px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+
+@media(max-width: 600px) {
+    body { padding: 15px; }
+    .chat-box { height: 400px; }
+    .input-area { flex-direction: column; }
+    .send { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="logo">REALITY SIMULATOR</div>
+    <a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<h1>AI Business Consultant</h1>
+<p class="subtitle">
+Your business assistant. Ask questions, understand your financial
+results, and explore ways to improve your business.
+</p>
+
+<div class="status" id="aiStatus">
+    ● Checking AI connection...
+</div>
+
+<div class="chat-box" id="chatBox">
+    <div class="message bot">
+        Hello! Welcome to your AI Business Consultant.
+
+        I can help you understand your business information,
+        financial results, and scenario comparisons.
+
+        What would you like to know about your business?
+    </div>
+</div>
+
+<div class="suggestions">
+    <button onclick="askSuggestion('Analyze my business performance.')">
+        Analyze my business
+    </button>
+    <button onclick="askSuggestion('What is my monthly profit?')">
+        Monthly profit
+    </button>
+    <button onclick="askSuggestion('How can I reduce my costs?')">
+        Reduce costs
+    </button>
+    <button onclick="askSuggestion('Which scenario is better?')">
+        Compare scenarios
+    </button>
+</div>
+
+<div class="input-area">
+    <input
+        type="text"
+        id="userInput"
+        placeholder="Ask anything about your business..."
+        onkeydown="if(event.key === 'Enter') sendMessage()"
+    >
+    <button class="send" onclick="sendMessage()">Send</button>
+</div>
+
+<p class="note" id="aiNote">
+    The AI consultant answers using your saved business information.
+    It gives general guidance, not professional financial or legal advice.
+</p>
+
+</div>
+
+<script>
+const business = JSON.parse(localStorage.getItem("businessData") || "null");
+const finance = JSON.parse(localStorage.getItem("financialResults") || "null");
+const scenarios = JSON.parse(localStorage.getItem("scenarioResults") || "null");
+
+const chatBox = document.getElementById("chatBox");
+const input = document.getElementById("userInput");
+
+function addMessage(text, sender) {
+    const message = document.createElement("div");
+    message.className = "message " + sender;
+    message.textContent = text;
+    chatBox.appendChild(message);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function getBusinessContext() {
+    if (!business && !finance) {
+        return "I could not find saved business information. Please complete the Business Information and Financial Simulator pages first.";
+    }
+
+    let details = "Your saved business information:\n";
+
+    if (business) {
+        details += "Business name: " + (business.businessName || "Not provided") + "\n";
+        details += "Business type: " + (business.businessType || "Not provided") + "\n";
+        details += "Country: " + (business.country || "Not provided") + "\n";
+        details += "Initial budget: " + (business.initialBudget || "Not provided") + "\n";
+    }
+
+    if (finance) {
+        details += "\nFinancial results:\n";
+        details += JSON.stringify(finance, null, 2);
+    }
+
+    return details;
+}
+
+function getResponse(question) {
+    const q = question.toLowerCase();
+    const context = getBusinessContext();
+
+    if (!business && !finance) {
+        return context;
+    }
+
+    if (q.includes("profit") || q.includes("ربح")) {
+        if (finance) {
+            return "Here are your saved financial results:\n\n" +
+                JSON.stringify(finance, null, 2) +
+                "\n\nThese are calculated prototype results. Review your assumptions and expenses before making a decision.";
+        }
+        return "I cannot find saved financial results yet. Please use the Financial Simulator first.";
+    }
+
+    if (q.includes("scenario") || q.includes("compare")) {
+        if (scenarios) {
+            return "Here are your saved scenario comparison results:\n\n" +
+                JSON.stringify(scenarios, null, 2);
+        }
+        return "No scenario comparison has been saved yet. Please complete the Scenario Comparison page first.";
+    }
+
+    if (q.includes("cost") || q.includes("expense") || q.includes("مصاريف")) {
+        return "To reduce business costs, consider:\n\n" +
+            "1. Reviewing monthly rent and fixed expenses.\n" +
+            "2. Comparing suppliers and purchase prices.\n" +
+            "3. Reducing waste and unnecessary inventory.\n" +
+            "4. Monitoring employee scheduling.\n" +
+            "5. Reviewing marketing performance.\n\n" +
+            "Your saved information:\n" + context;
+    }
+
+    if (q.includes("analyze") || q.includes("performance") || q.includes("تحليل")) {
+        return "Here is the business information available to this demo:\n\n" +
+            context +
+            "\n\nReview your revenue, expenses, and profit together. The final business decision should also consider market conditions and expenses that may not have been entered.";
+    }
+
+    if (q.includes("budget") || q.includes("ميزانية")) {
+        return "Here is the saved budget and business information:\n\n" +
+            context +
+            "\n\nMake sure you reserve enough money for operating expenses and unexpected costs.";
+    }
+
+    return "Thank you for your question!\n\nI can currently demonstrate answers about:\n" +
+        "- Business performance\n" +
+        "- Monthly profit\n" +
+        "- Business costs\n" +
+        "- Budget information\n" +
+        "- Scenario comparisons\n\n" +
+        "Try one of the suggested questions above.\n\n" +
+        "Your business context:\n" + context;
+}
+
+const history = [];
+let waiting = false;
+
+function savedData(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key) || "null");
+    } catch (error) {
+        return null;
+    }
+}
+
+async function checkAiStatus() {
+    const banner = document.getElementById("aiStatus");
+
+    try {
+        const response = await fetch("/api/ai/status");
+        const result = await response.json();
+
+        aiConfigured = Boolean(result.configured);
+    } catch (error) {
+        aiConfigured = false;
+    }
+
+    banner.textContent = aiConfigured
+        ? "● Connected to Google Gemini — answers use your saved business data."
+        : "● Demo Mode — the AI key is not set on the server, so simple built-in answers are used.";
+}
+
+let aiConfigured = false;
+
+async function sendMessage() {
+    const question = input.value.trim();
+
+    if (!question || waiting) return;
+
+    addMessage(question, "user");
+    input.value = "";
+
+    waiting = true;
+    const thinking = document.createElement("div");
+    thinking.className = "message bot";
+    thinking.textContent = "Thinking...";
+    chatBox.appendChild(thinking);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    let answer;
+
+    if (aiConfigured) {
+        try {
+            const response = await fetch("/api/ai", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    question: question,
+                    history: history.slice(-8),
+                    context: {
+                        business: savedData("businessData"),
+                        finance: savedData("financialResults"),
+                        scenarios: savedData("scenarioResults"),
+                        budget: savedData("budgetAllocation")
+                    }
+                })
+            });
+
+            if (response.status === 401) {
+                localStorage.removeItem("loggedInUser");
+                window.location.replace("login.html");
+                return;
+            }
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "The AI could not answer.");
+            }
+
+            answer = result.answer;
+
+        } catch (error) {
+            answer = "Sorry, I could not get an AI answer.\n" + error.message;
+        }
+    } else {
+        answer = getResponse(question);
+    }
+
+    thinking.remove();
+    addMessage(answer, "bot");
+
+    history.push({ role: "user", text: question });
+    history.push({ role: "bot", text: answer });
+
+    waiting = false;
+}
+
+function askSuggestion(question) {
+    input.value = question;
+    sendMessage();
+}
+
+// Login check
+(function () {
+    const user = savedData("loggedInUser");
+
+    if (!user || !user.email) {
+        window.location.replace("login.html");
+    }
+})();
+
+checkAiStatus();
+</script>
+
+</body>
+</html>

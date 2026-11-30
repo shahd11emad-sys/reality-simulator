@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Successful | Reality Simulator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.container {
+    max-width: 700px;
+    margin: 50px auto;
+}
+
+.card {
+    background: #1c293b;
+    border: 1px solid #35465d;
+    border-radius: 14px;
+    padding: 35px;
+    text-align: center;
+}
+
+.success-icon {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    background: #55d6be;
+    color: #101827;
+    font-size: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+h1 { color: #55d6be; }
+
+.demo-label {
+    display: inline-block;
+    background: #493d25;
+    color: #ffd27a;
+    padding: 9px 15px;
+    border-radius: 20px;
+    margin: 12px 0;
+}
+
+.details {
+    text-align: left;
+    margin-top: 25px;
+    background: #101827;
+    border-radius: 9px;
+    padding: 20px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #35465d;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #55d6be;
+    color: #101827;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.secondary {
+    background: #35465d;
+    color: white;
+    margin-top: 10px;
+}
+
+.note {
+    color: #aebed0;
+    line-height: 1.6;
+    font-size: 13px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Payment Successful!</h1>
+
+        <p>Your demo payment has been completed successfully.</p>
+
+        <span class="demo-label">DEMO TRANSACTION ONLY</span>
+
+        <div class="details">
+
+            <h2 style="color:#55d6be;">Transaction Details</h2>
+
+            <div class="row">
+                <span>Order ID</span>
+                <strong id="orderId">-</strong>
+            </div>
+
+            <div class="row">
+                <span>Service</span>
+                <strong id="service">-</strong>
+            </div>
+
+            <div class="row">
+                <span>Customer</span>
+                <strong id="customer">-</strong>
+            </div>
+
+            <div class="row">
+                <span>Amount</span>
+                <strong id="amount" style="color:#55d6be;">-</strong>
+            </div>
+
+            <div class="row">
+                <span>Payment Status</span>
+                <strong style="color:#55d6be;">Demo Successful</strong>
+            </div>
+
+        </div>
+
+        <p class="note">
+            This is a simulated transaction. No real money was charged.
+            This confirmation does not represent a verified payment.
+        </p>
+
+        <button onclick="window.location.href='my-orders.html'">
+            View My Orders
+        </button>
+
+        <button class="secondary"
+            onclick="window.location.href='dashboard.html'">
+            Return to Dashboard
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+const order = JSON.parse(
+    localStorage.getItem("currentOrder") || "null"
+);
+
+if (!order || order.paymentStatus !== "Demo Payment Successful") {
+    alert("No completed demo transaction was found.");
+    window.location.href = "pricing.html";
+
+} else {
+
+    // Keep the paid order in the saved orders list so Reports can find it
+    try {
+        const saved = JSON.parse(localStorage.getItem("customerOrders") || "[]");
+        const list = Array.isArray(saved) ? saved : [];
+        const index = list.findIndex(o => o && o.orderId === order.orderId);
+        if (index >= 0) { list[index] = order; } else { list.push(order); }
+        localStorage.setItem("customerOrders", JSON.stringify(list));
+    } catch (e) {}
+
+    const serviceName = String(order.service || "").toLowerCase();
+
+    if (serviceName.includes("consultant")) {
+
+        window.location.href = "consultant-request.html";
+
+    } else {
+
+        document.getElementById("orderId").textContent =
+            order.orderId;
+
+        document.getElementById("service").textContent =
+            order.service;
+
+        document.getElementById("customer").textContent =
+            order.customer.name;
+
+        document.getElementById("amount").textContent =
+            order.amount + " " + order.currency;
+    }
+}
+</script>
+
+
+</body>
+</html>

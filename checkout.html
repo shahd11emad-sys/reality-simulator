@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | Reality Simulator</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+.navbar {
+    background: #1c293b;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+}
+
+.navbar a {
+    color: #55d6be;
+    text-decoration: none;
+    margin-right: 15px;
+}
+
+h1, h2 { color: #55d6be; }
+
+.card {
+    background: #1c293b;
+    border: 1px solid #35465d;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #35465d;
+}
+
+.price {
+    color: #55d6be;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #35465d;
+    border-radius: 7px;
+    background: #101827;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #55d6be;
+    color: #101827;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover { opacity: 0.85; }
+
+.note {
+    color: #f2c879;
+    background: #3b3425;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.6;
+    margin-top: 20px;
+}
+
+.error {
+    color: #ff9b9b;
+    margin-top: 12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="navbar">
+        <strong style="color:#55d6be;">Reality Simulator</strong>
+        <span style="float:right;">
+            <a href="pricing.html">Back to Pricing</a>
+            <a href="dashboard.html">Dashboard</a>
+        </span>
+    </div>
+
+    <h1>Checkout</h1>
+    <p>Review your order before continuing.</p>
+
+    <div class="card">
+        <h2>Order Summary</h2>
+
+        <div class="row">
+            <span>Selected Service</span>
+            <strong id="planName">Loading...</strong>
+        </div>
+
+        <div class="row">
+            <span>Price</span>
+            <strong id="planPrice">Loading...</strong>
+        </div>
+
+        <div class="row">
+            <span>Total</span>
+            <strong class="price" id="totalPrice">Loading...</strong>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Customer Information</h2>
+
+        <form id="checkoutForm">
+
+            <label for="customerName">Full Name</label>
+            <input type="text" id="customerName" required>
+
+            <label for="customerEmail">Email Address</label>
+            <input type="email" id="customerEmail" required>
+
+            <label for="customerPhone">Phone Number</label>
+            <input type="tel" id="customerPhone" required>
+
+            <div class="note">
+                <strong>Payment Status: Not Paid</strong><br>
+                Online payment will be activated after connecting a secure
+                payment provider. This page does not collect card details
+                or charge your account.
+            </div>
+
+            <p class="error" id="errorMessage"></p>
+
+            <button type="submit">Continue with Demo Order</button>
+
+        </form>
+    </div>
+
+</div>
+
+<script>
+const selectedPlan = JSON.parse(
+    localStorage.getItem("selectedPlan") || "null"
+);
+
+const loggedInUser = JSON.parse(
+    localStorage.getItem("loggedInUser") || "null"
+);
+
+if (!selectedPlan) {
+    alert("Please select a service first.");
+    window.location.href = "pricing.html";
+} else {
+
+    document.getElementById("planName").textContent =
+        selectedPlan.name;
+
+    document.getElementById("planPrice").textContent =
+        selectedPlan.price + " EGP";
+
+    document.getElementById("totalPrice").textContent =
+        selectedPlan.price + " EGP";
+}
+
+if (loggedInUser) {
+    document.getElementById("customerName").value =
+        loggedInUser.fullName || loggedInUser.name || "";
+
+    document.getElementById("customerEmail").value =
+        loggedInUser.email || "";
+}
+
+document.getElementById("checkoutForm").addEventListener(
+    "submit",
+    function(event) {
+
+        event.preventDefault();
+
+        if (!selectedPlan) return;
+
+        const customerName =
+            document.getElementById("customerName").value.trim();
+
+        const customerEmail =
+            document.getElementById("customerEmail").value.trim();
+
+        const customerPhone =
+            document.getElementById("customerPhone").value.trim();
+
+        if (!customerName || !customerEmail || !customerPhone) {
+            document.getElementById("errorMessage").textContent =
+                "Please complete all customer information.";
+            return;
+        }
+
+        const order = {
+            orderId: "RS-" + Date.now(),
+            service: selectedPlan.name,
+            amount: selectedPlan.price,
+            currency: "EGP",
+            customer: {
+                name: customerName,
+                email: customerEmail,
+                phone: customerPhone
+            },
+            paymentStatus: "Pending Payment",
+            orderStatus: "Awaiting Payment",
+            createdAt: new Date().toISOString()
+        };
+
+        const orders = JSON.parse(
+            localStorage.getItem("customerOrders") || "[]"
+        );
+
+        orders.push(order);
+
+        localStorage.setItem(
+            "customerOrders",
+            JSON.stringify(orders)
+        );
+
+        localStorage.setItem(
+            "currentOrder",
+            JSON.stringify(order)
+        );
+
+        window.location.href = "payment.html";
+    }
+);
+</script>
+
+</body>
+</html>

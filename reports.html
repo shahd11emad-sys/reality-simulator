@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Reports | Reality Simulator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1220;
+    color: white;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.logo {
+    color: #20c9b5;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+a {
+    color: #20c9b5;
+    text-decoration: none;
+}
+
+h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aab6c8;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.report {
+    background: #111d30;
+    border: 1px solid #26374d;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.report h2 {
+    color: #20c9b5;
+    font-size: 20px;
+    margin-bottom: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.metric {
+    background: #1b2a40;
+    padding: 18px;
+    border-radius: 9px;
+}
+
+.metric span {
+    display: block;
+    color: #aab6c8;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.metric strong {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.details {
+    line-height: 2;
+    color: #d4deeb;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+button {
+    background: #20c9b5;
+    color: #07131c;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #26374d;
+    color: white;
+}
+
+.warning {
+    color: #f2c879;
+    background: #302a1d;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.access-box {
+    background: #111d30;
+    border: 1px solid #26374d;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 25px 0;
+    line-height: 1.8;
+}
+
+.access-box h2 {
+    color: #20c9b5;
+    margin-bottom: 10px;
+}
+
+.access-box a {
+    display: inline-block;
+    margin-top: 15px;
+    background: #20c9b5;
+    color: #07131c;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.plan-label {
+    color: #20c9b5;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.subsection {
+    margin-top: 20px;
+}
+
+.subsection h3 {
+    color: #20c9b5;
+    margin: 15px 0 8px;
+}
+
+.subsection p {
+    margin-bottom: 8px;
+}
+
+footer {
+    color: #8292a8;
+    text-align: center;
+    margin-top: 30px;
+    font-size: 12px;
+}
+
+@media print {
+    body {
+        background: white;
+        color: #172033;
+        padding: 10px;
+    }
+
+    .report {
+        background: white;
+        border: 1px solid #ccc;
+        break-inside: avoid;
+    }
+
+    .report h2,
+    .subsection h3 {
+        color: #087f78;
+    }
+
+    .metric {
+        background: #f0f4f8;
+    }
+
+    .metric span,
+    .details {
+        color: #333;
+    }
+
+    .actions,
+    header a,
+    .warning,
+    .access-box a {
+        display: none;
+    }
+
+    .access-box {
+        background: white;
+        color: #172033;
+    }
+
+    footer {
+        color: #555;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <div class="logo">REALITY SIMULATOR</div>
+    <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<h1>Business Reports Center</h1>
+
+<p class="subtitle">
+Access your business report according to the service you purchased.
+</p>
+
+<div id="accessMessage" class="access-box">
+    <h2>Checking Report Access...</h2>
+    <p>Please wait while we check your order.</p>
+</div>
+
+<div id="reportContent" class="hidden">
+
+    <div class="plan-label" id="activePlanLabel"></div>
+
+    <div class="actions">
+        <button onclick="window.print()">Print / Save as PDF</button>
+        <button class="secondary" onclick="loadReports()">Refresh Reports</button>
+    </div>
+
+    <section class="report" id="businessSection">
+        <h2>1. Business Overview</h2>
+        <div class="grid" id="businessOverview"></div>
+    </section>
+
+    <section class="report" id="financialSection">
+        <h2>2. Financial Performance</h2>
+        <div class="grid" id="financialOverview"></div>
+
+        <div id="advancedFinancial" class="subsection hidden">
+            <h3>Additional Financial Indicators</h3>
+            <div class="grid" id="advancedMetrics"></div>
+        </div>
+    </section>
+
+    <section class="report hidden" id="scenarioSection">
+        <h2>3. Scenario Analysis</h2>
+        <div id="scenarioOverview" class="details"></div>
+    </section>
+
+    <section class="report hidden" id="recommendationSection">
+        <h2>4. Business Recommendations</h2>
+        <div id="recommendations" class="details"></div>
+    </section>
+
+    <section class="report hidden" id="professionalSection">
+        <h2>5. Professional Financial Analysis</h2>
+        <div id="professionalAnalysis" class="details"></div>
+    </section>
+
+    <section class="report" id="notesSection">
+        <h2>Report Notes</h2>
+        <div class="warning">
+            This report uses information saved in your browser.
+            Results depend on the accuracy of the information entered.
+            Taxes, financing, depreciation, market conditions, and
+            unentered expenses may not be included.
+            This is a prototype report, not an audited financial statement
+            or a guarantee of business performance.
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    Reality Simulator | Business Simulation Platform
+</footer>
+
+</div>
+
+<script>
+function readData(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key) || "null");
+    } catch (error) {
+        return null;
+    }
+}
+
+function formatMoney(value) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "Not available";
+    }
+
+    return number.toLocaleString("en-US", {
+        maximumFractionDigits: 2
+    }) + " EGP";
+}
+
+function formatPercent(value) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        return "Not available";
+    }
+
+    return number.toFixed(2) + "%";
+}
+
+function addMetric(container, label, value) {
+    const card = document.createElement("div");
+    card.className = "metric";
+
+    const title = document.createElement("span");
+    title.textContent = label;
+
+    const result = document.createElement("strong");
+    result.textContent = value;
+
+    card.appendChild(title);
+    card.appendChild(result);
+    container.appendChild(card);
+}
+
+function getPlanLevel(planName) {
+    const name = String(planName || "").toLowerCase();
+
+    if (name.includes("professional")) {
+        return 3;
+    }
+
+    if (name.includes("advanced")) {
+        return 2;
+    }
+
+    if (name.includes("basic")) {
+        return 1;
+    }
+
+    return 0;
+}
+
+function getPlanName(level) {
+    if (level === 3) return "Professional Report";
+    if (level === 2) return "Advanced Report";
+    if (level === 1) return "Basic Report";
+
+    return "No Report Plan";
+}
+
+function getPaidReportLevel() {
+    const user = readData("loggedInUser");
+
+    if (!user || !user.email) {
+        return 0;
+    }
+
+    const orders = readData("customerOrders") || [];
+    const currentOrder = readData("currentOrder");
+
+    let allOrders = Array.isArray(orders) ? [...orders] : [];
+
+    if (currentOrder) {
+        allOrders.push(currentOrder);
+    }
+
+    const userEmail = String(user.email).toLowerCase();
+
+    const paidOrders = allOrders.filter(order => {
+        if (!order) return false;
+
+        const orderEmail = String(
+            (order.customer && order.customer.email) ||
+            order.email ||
+            order.customerEmail ||
+            order.userEmail ||
+            ""
+        ).toLowerCase();
+
+        const paymentStatus = String(
+            order.paymentStatus || ""
+        ).toLowerCase();
+
+        return (
+            orderEmail === userEmail &&
+            paymentStatus === "demo payment successful"
+        );
+    });
+
+    let highestLevel = 0;
+
+    paidOrders.forEach(order => {
+        const planName =
+            order.plan ||
+            order.planName ||
+            order.service ||
+            order.serviceName ||
+            order.name ||
+            "";
+
+        const level = getPlanLevel(planName);
+
+        if (level > highestLevel) {
+            highestLevel = level;
+        }
+    });
+
+    return highestLevel;
+}
+
+function showAccessDenied(message) {
+    document.getElementById("reportContent").classList.add("hidden");
+
+    const accessBox = document.getElementById("accessMessage");
+    accessBox.classList.remove("hidden");
+
+    accessBox.replaceChildren();
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Report Access Required";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+
+    const link = document.createElement("a");
+    link.href = "pricing.html";
+    link.textContent = "View Available Plans";
+
+    accessBox.appendChild(heading);
+    accessBox.appendChild(paragraph);
+    accessBox.appendChild(link);
+}
+
+function loadReports() {
+    const user = readData("loggedInUser");
+
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const planLevel = getPaidReportLevel();
+
+    if (planLevel === 0) {
+        showAccessDenied(
+            "You do not have an eligible completed report purchase yet. " +
+            "Choose a report plan to access your business report."
+        );
+        return;
+    }
+
+    const business = readData("businessData");
+    const finance = readData("financialResults");
+    const scenarios = readData("scenarioResults");
+
+    document.getElementById("accessMessage").classList.add("hidden");
+    document.getElementById("reportContent").classList.remove("hidden");
+
+    document.getElementById("activePlanLabel").textContent =
+        "Your Active Report: " + getPlanName(planLevel);
+
+    const businessBox = document.getElementById("businessOverview");
+    const financeBox = document.getElementById("financialOverview");
+    const advancedBox = document.getElementById("advancedMetrics");
+    const scenarioBox = document.getElementById("scenarioOverview");
+    const recommendationBox = document.getElementById("recommendations");
+    const professionalBox = document.getElementById("professionalAnalysis");
+
+    businessBox.replaceChildren();
+    financeBox.replaceChildren();
+    advancedBox.replaceChildren();
+    scenarioBox.replaceChildren();
+    recommendationBox.replaceChildren();
+    professionalBox.replaceChildren();
+
+    // BUSINESS OVERVIEW
+    if (business) {
+        addMetric(
+            businessBox,
+            "Business Name",
+            business.businessName || "Not provided"
+        );
+
+        addMetric(
+            businessBox,
+            "Business Type",
+            business.businessType || "Not provided"
+        );
+
+        addMetric(
+            businessBox,
+            "Country",
+            business.country || "Not provided"
+        );
+
+        addMetric(
+            businessBox,
+            "City",
+            business.city || "Not provided"
+        );
+
+        addMetric(
+            businessBox,
+            "Initial Budget",
+            formatMoney(business.initialBudget ?? business.budget)
+        );
+    } else {
+        businessBox.textContent =
+            "No business information found. Complete the Business Information page first.";
+    }
+
+    // BASIC FINANCIAL SUMMARY
+    if (finance) {
+        addMetric(
+            financeBox,
+            "Monthly Revenue",
+            formatMoney(finance.revenue ?? finance.monthlyRevenue)
+        );
+
+        addMetric(
+            financeBox,
+            "Monthly Expenses",
+            formatMoney(finance.totalExpenses ?? finance.monthlyExpenses)
+        );
+
+        addMetric(
+            financeBox,
+            "Monthly Net Profit",
+            formatMoney(finance.netProfit ?? finance.monthlyProfit)
+        );
+    } else {
+        financeBox.textContent =
+            "No financial results found. Complete the Financial Simulator first.";
+    }
+
+    // ADVANCED FINANCIAL INDICATORS
+    const advancedSection = document.getElementById("advancedFinancial");
+
+    if (planLevel >= 2) {
+        advancedSection.classList.remove("hidden");
+
+        if (finance) {
+            addMetric(
+                advancedBox,
+                "Profit Margin",
+                formatPercent(finance.profitMargin ?? finance.margin)
+            );
+
+            addMetric(
+                advancedBox,
+                "Break-even Customers / Month",
+                formatMoney(
+                    finance.breakEvenCustomers ??
+                    finance.breakEvenCustomersPerMonth ??
+                    finance.breakEven
+                )
+            );
+
+            addMetric(
+                advancedBox,
+                "Annual ROI",
+                formatPercent(finance.annualROI ?? finance.roi)
+            );
+        } else {
+            advancedBox.textContent =
+                "Complete the Financial Simulator to view these indicators.";
+        }
+    } else {
+        advancedSection.classList.add("hidden");
+    }
+
+    // SCENARIO ANALYSIS
+    const scenarioSection = document.getElementById("scenarioSection");
+
+    if (planLevel >= 2) {
+        scenarioSection.classList.remove("hidden");
+
+        if (scenarios) {
+            const scenarioNames = ["best", "expected", "worst"];
+            let foundScenario = false;
+
+            scenarioNames.forEach(name => {
+                const scenario = scenarios[name];
+
+                if (!scenario || typeof scenario !== "object") {
+                    return;
+                }
+
+                foundScenario = true;
+
+                const heading = document.createElement("h3");
+                heading.textContent =
+                    name.charAt(0).toUpperCase() + name.slice(1) +
+                    " Scenario";
+
+                const paragraph = document.createElement("p");
+
+                paragraph.textContent =
+                    "Revenue: " + formatMoney(scenario.revenue) +
+                    " | Expenses: " + formatMoney(scenario.expenses) +
+                    " | Profit: " + formatMoney(scenario.profit);
+
+                scenarioBox.appendChild(heading);
+                scenarioBox.appendChild(paragraph);
+            });
+
+            if (!foundScenario && Array.isArray(scenarios)) {
+                scenarios.forEach((scenario, index) => {
+                    const heading = document.createElement("h3");
+                    heading.textContent =
+                        scenario.name || "Scenario " + (index + 1);
+
+                    const paragraph = document.createElement("p");
+
+                    paragraph.textContent =
+                        "Revenue: " +
+                        formatMoney(scenario.revenue ?? scenario.monthlyRevenue) +
+                        " | Expenses: " +
+                        formatMoney(scenario.expenses ?? scenario.monthlyExpenses) +
+                        " | Profit: " +
+                        formatMoney(scenario.profit ?? scenario.monthlyProfit);
+
+                    scenarioBox.appendChild(heading);
+                    scenarioBox.appendChild(paragraph);
+                    foundScenario = true;
+                });
+            }
+
+            if (!foundScenario) {
+                scenarioBox.textContent =
+                    "No scenario details are available. Complete the Scenario Comparison page first.";
+            }
+        } else {
+            scenarioBox.textContent =
+                "No scenario comparison found. Complete the Scenario Comparison page first.";
+        }
+    } else {
+        scenarioSection.classList.add("hidden");
+    }
+
+    // BUSINESS RECOMMENDATIONS
+    const recommendationSection =
+        document.getElementById("recommendationSection");
+
+    if (planLevel >= 2) {
+        recommendationSection.classList.remove("hidden");
+
+        const tips = [];
+
+        const profit = finance
+            ? Number(finance.netProfit ?? finance.monthlyProfit)
+            : NaN;
+
+        if (Number.isFinite(profit) && profit < 0) {
+            tips.push(
+                "Your estimated monthly expenses are higher than revenue. Review your costs, prices, and customer estimates."
+            );
+        } else if (Number.isFinite(profit) && profit > 0) {
+            tips.push(
+                "Your estimated monthly result shows a profit. Monitor actual results to check whether the estimate is realistic."
+            );
+        }
+
+        if (!finance) {
+            tips.push(
+                "Complete the Financial Simulator to receive financial recommendations."
+            );
+        }
+
+        if (!business) {
+            tips.push(
+                "Enter your business information to create a more complete report."
+            );
+        }
+
+        tips.push(
+            "Keep a reserve for unexpected expenses and review your assumptions regularly."
+        );
+
+        tips.forEach(tip => {
+            const paragraph = document.createElement("p");
+            paragraph.textContent = "• " + tip;
+            recommendationBox.appendChild(paragraph);
+        });
+    } else {
+        recommendationSection.classList.add("hidden");
+    }
+
+    // PROFESSIONAL ANALYSIS
+    const professionalSection =
+        document.getElementById("professionalSection");
+
+    if (planLevel >= 3) {
+        professionalSection.classList.remove("hidden");
+
+        if (finance) {
+            const profit = Number(
+                finance.netProfit ?? finance.monthlyProfit
+            );
+
+            const margin = Number(
+                finance.profitMargin ?? finance.margin
+            );
+
+            const roi = Number(
+                finance.annualROI ?? finance.roi
+            );
+
+            const analysis = [];
+
+            if (Number.isFinite(profit)) {
+                analysis.push(
+                    profit >= 0
+                    ? "Profitability: The current estimate indicates a positive or break-even monthly result."
+                    : "Profitability Risk: The current estimate indicates a monthly loss. Review pricing, customer volume, and operating costs."
+                );
+            }
+
+            if (Number.isFinite(margin)) {
+                analysis.push(
+                    "Profit Margin: The estimated profit margin is " +
+                    formatPercent(margin) + "."
+                );
+            }
+
+            if (Number.isFinite(roi)) {
+                analysis.push(
+                    "Return on Investment: The estimated annual ROI is " +
+                    formatPercent(roi) + "."
+                );
+            }
+
+            analysis.push(
+                "Cost Management: Monitor fixed and variable expenses separately to identify opportunities for improvement."
+            );
+
+            analysis.push(
+                "Risk Considerations: Actual performance may differ because of demand changes, competition, unexpected expenses, and market conditions."
+            );
+
+            analysis.forEach(item => {
+                const paragraph = document.createElement("p");
+                paragraph.textContent = "• " + item;
+                professionalBox.appendChild(paragraph);
+            });
+        } else {
+            professionalBox.textContent =
+                "Complete the Financial Simulator to generate the professional financial analysis.";
+        }
+    } else {
+        professionalSection.classList.add("hidden");
+    }
+}
+
+loadReports();
+</script>
+
+</body>
+</html>
