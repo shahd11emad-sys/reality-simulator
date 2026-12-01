@@ -38,6 +38,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
+// On Render (or any host with a proxy in front) trust the first proxy so
+// req.ip is the real visitor address and rate limits work per visitor.
+if (IS_PRODUCTION) {
+    app.set("trust proxy", 1);
+}
+
 // =====================================
 // 1. MIDDLEWARE
 // =====================================
@@ -229,7 +235,7 @@ function requireAdmin(req, res, next) {
 
 app.post("/api/admin/login", (req, res) => {
 
-    const ip = req.socket.remoteAddress || "unknown";
+    const ip = req.ip || "unknown";
     const now = Date.now();
     const attempt = loginAttempts.get(ip);
 
@@ -435,7 +441,7 @@ function tooManyAttempts(key, max, windowMs) {
 
 app.post("/api/auth/signup", async (req, res) => {
 
-    const ip = req.socket.remoteAddress || "unknown";
+    const ip = req.ip || "unknown";
 
     if (tooManyAttempts("signup:" + ip, 10, 60 * 60 * 1000)) {
         return res.status(429).json({
@@ -517,7 +523,7 @@ app.post("/api/auth/signup", async (req, res) => {
 
 app.post("/api/auth/login", async (req, res) => {
 
-    const ip = req.socket.remoteAddress || "unknown";
+    const ip = req.ip || "unknown";
     const body = req.body || {};
     const email = cleanText(body.email, 120).toLowerCase();
     const password = typeof body.password === "string" ? body.password : "";
@@ -941,7 +947,7 @@ initializeFile(messagesFile);
 
 app.post("/api/contact", (req, res) => {
 
-    const ip = req.socket.remoteAddress || "unknown";
+    const ip = req.ip || "unknown";
 
     if (tooManyAttempts("contact:" + ip, 5, 60 * 60 * 1000)) {
         return res.status(429).json({
@@ -1183,7 +1189,7 @@ app.post("/api/ai", requireUser, async (req, res) => {
         });
     }
 
-    const ip = req.socket.remoteAddress || "unknown";
+    const ip = req.ip || "unknown";
 
     if (aiRateLimited(ip)) {
         return res.status(429).json({
