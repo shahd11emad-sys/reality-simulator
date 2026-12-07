@@ -249,7 +249,7 @@
         document.getElementById("logoutButton").addEventListener("click", function () {
             if (confirm("Are you sure you want to log out?")) {
                 localStorage.removeItem("loggedInUser");
-        fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+                fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
                 window.location.href = "index.html";
             }
         });
@@ -374,6 +374,47 @@
                 "Budget analysis saved.";
         }
     }
+
+    // ===== Auto-distribute budget based on the Total Budget =====
+    const budgetShares = {
+        equipment: 0.30,
+        furniture: 0.16,
+        rent:      0.12,
+        marketing: 0.06,
+        setup:     0.04,
+        supplies:  0.08,
+        reserve:   0.24   // total = 100%
+    };
+
+    function autoDistributeBudget() {
+        const budget = Number(document.getElementById("budget").value);
+
+        if (!Number.isFinite(budget) || budget <= 0) return;
+
+        let used = 0;
+        const ids = Object.keys(budgetShares);
+
+        ids.forEach((id, index) => {
+            let amount;
+
+            if (index === ids.length - 1) {
+                // The last item takes the remainder so rounding leaves no gap
+                amount = budget - used;
+            } else {
+                amount = Math.round(budget * budgetShares[id]);
+                used += amount;
+            }
+
+            document.getElementById(id).value = amount;
+        });
+
+        // Refresh the analysis instantly without saving
+        calculateBudget(false);
+    }
+
+    document.getElementById("budget")
+        .addEventListener("input", autoDistributeBudget);
+
 
     // Fill the form from saved data when the page opens
     function loadSavedBudget() {

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | Reality Simulator</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b1220;color:#fff;padding:25px;margin:0}
+.container{max-width:900px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:30px}
+h1,h2{color:#20c9b5}
+a.back{color:#20c9b5;text-decoration:none}
+.sub{color:#aab6c8;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{display:block;background:#121c2f;border:1px solid #29364a;border-radius:14px;padding:25px;text-decoration:none;color:#fff}
+.card:hover{border-color:#20c9b5}
+.card h3{color:#20c9b5;margin:0 0 10px}
+.card p{color:#aab6c8;margin:0;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h2>REALITY SIMULATOR</h2>
+<a class="back" href="dashboard.html">Back to Dashboard</a>
+</header>
+<h1>Admin Area</h1>
+<p class="sub">Management pages. Each page asks for the admin password.</p>
+<div class="grid">
+<a class="card" href="admin-dashboard.html"><h3>Analytics Dashboard</h3><p>Visits, users, business types chosen, orders and revenue at a glance.</p></a>
+<a class="card" href="admin-orders.html"><h3>Orders &amp; Payments</h3><p>See all customer orders (reports and consultant service) and update their status.</p></a>
+<a class="card" href="consultant-admin.html"><h3>Consultation Requests</h3><p>See all consultation requests and update their progress.</p></a>
+</div>
+</div>
+</body>
+</html>

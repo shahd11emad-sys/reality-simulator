@@ -58,6 +58,18 @@ const staticFiles = express.static(__dirname, {
 });
 
 app.use((req, res, next) => {
+    if (req.method === "GET" && !req.path.startsWith("/api/")) {
+        try {
+            trackVisit(req, res);
+        } catch (error) {
+            // Analytics must never break the website.
+        }
+    }
+
+    next();
+});
+
+app.use((req, res, next) => {
     if (req.path.startsWith("/api/")) {
         return next();
     }
@@ -1344,6 +1356,282 @@ app.post("/api/ai", requireUser, async (req, res) => {
         return res.status(502).json({
             success: false,
             message: "Could not reach the AI service. Check the internet connection."
+        });
+    }
+});
+
+// =====================================
+// 12C. ANALYTICS (VISITS, BUSINESS TYPES, STATS)
+// =====================================
+// Page visits and "business type selected" events are stored on the
+// server. Only the admin can read the totals (GET /api/admin/stats).
+
+const analyticsFile = path.join(dataFolder, "analytics.json");
+const MAX_ANALYTICS_EVENTS = 20000;
+const ADMIN_PAGES = new Set([
+    "/admin.html",
+    "/admin-orders.html",
+    "/consultant-admin.html",
+    "/admin-dashboard.html"
+]);
+
+let analyticsEvents = [];
+let analyticsSaveTimer = null;
+
+try {
+    initializeFile(analyticsFile);
+    analyticsEvents = readData(analyticsFile);
+} catch (error) {
+    console.error("Could not read analytics data. Starting empty.");
+    analyticsEvents = [];
+}
+
+function queueAnalyticsSave() {
+    if (analyticsSaveTimer) {
+        return;
+    }
+
+    analyticsSaveTimer = setTimeout(() => {
+        analyticsSaveTimer = null;
+
+        try {
+            saveData(analyticsFile, analyticsEvents);
+        } catch (error) {
+            console.error("Could not save analytics:", error.message);
+        }
+    }, 2000);
+
+    if (analyticsSaveTimer.unref) {
+        analyticsSaveTimer.unref();
+    }
+}
+
+function addAnalyticsEvent(event) {
+    analyticsEvents.push(event);
+
+    if (analyticsEvents.length > MAX_ANALYTICS_EVENTS) {
+        analyticsEvents.splice(0, analyticsEvents.length - MAX_ANALYTICS_EVENTS);
+    }
+
+    queueAnalyticsSave();
+}
+
+function visitorId(req, res) {
+    let vid = parseCookies(req.headers.cookie).vid;
+
+    if (!vid || !/^[a-f0-9]{16,64}$/.test(vid)) {
+        vid = crypto.randomBytes(12).toString("hex");
+
+        if (res) {
+            res.setHeader("Set-Cookie", [
+                "vid=" + vid,
+                "HttpOnly",
+                "SameSite=Lax",
+                "Path=/",
+                "Max-Age=" + 365 * 24 * 60 * 60,
+                IS_PRODUCTION ? "Secure" : ""
+            ].filter(Boolean).join("; "));
+        }
+    }
+
+    return vid;
+}
+
+function trackVisit(req, res) {
+    const pagePath = req.path === "/" ? "/index.html" : req.path;
+
+    if (
+        !/^\/[A-Za-z0-9_-]+\.html$/.test(pagePath) ||
+        ADMIN_PAGES.has(pagePath)
+    ) {
+        return;
+    }
+
+    if (/bot|crawl|spider|monitor|uptime/i.test(req.headers["user-agent"] || "")) {
+        return;
+    }
+
+    addAnalyticsEvent({
+        t: new Date().toISOString(),
+        type: "visit",
+        page: pagePath,
+        vid: visitorId(req, res)
+    });
+}
+
+const trackLimits = new Map();
+
+app.post("/api/track", (req, res) => {
+
+    const ip = req.ip || "unknown";
+    const now = Date.now();
+    const entry = trackLimits.get(ip);
+
+    if (entry && entry.resetAt > now) {
+        entry.count += 1;
+    } else {
+        trackLimits.set(ip, { count: 1, resetAt: now + 60 * 1000 });
+    }
+
+    if ((trackLimits.get(ip) || {}).count > 60) {
+        return res.status(429).json({ success: false });
+    }
+
+    const event = req.body && req.body.event;
+    const type = req.body && req.body.type;
+
+    if (
+        event !== "select_business" ||
+        typeof type !== "string" ||
+        !/^[A-Za-z][A-Za-z ]{1,38}$/.test(type.trim())
+    ) {
+        return res.status(400).json({ success: false });
+    }
+
+    let email = "";
+
+    try {
+        const user = currentUser(req);
+        email = user ? user.email : "";
+    } catch (error) {
+        email = "";
+    }
+
+    addAnalyticsEvent({
+        t: new Date().toISOString(),
+        type: "select_business",
+        businessType: type.trim(),
+        vid: visitorId(req, res),
+        email
+    });
+
+    return res.json({ success: true });
+});
+
+function countBy(items, getKey) {
+    const counts = new Map();
+
+    items.forEach(item => {
+        const key = getKey(item);
+        counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    return counts;
+}
+
+function lastDays(count) {
+    const days = [];
+
+    for (let i = count - 1; i >= 0; i -= 1) {
+        days.push(
+            new Date(Date.now() - i * 24 * 60 * 60 * 1000)
+                .toISOString().slice(0, 10)
+        );
+    }
+
+    return days;
+}
+
+app.get("/api/admin/stats", requireAdmin, (req, res) => {
+
+    try {
+        const visits = analyticsEvents.filter(e => e.type === "visit");
+        const selections = analyticsEvents.filter(e => e.type === "select_business");
+
+        const perDay = countBy(visits, e => String(e.t).slice(0, 10));
+        const perPage = countBy(visits, e => e.page);
+
+        const users = readData(usersFile);
+        const orders = readOrders();
+        const requests = readRequests();
+        let messages = [];
+
+        try {
+            messages = readData(messagesFile);
+        } catch (error) {
+            messages = [];
+        }
+
+        const days = lastDays(14);
+        const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+        const typeNames = [...new Set(selections.map(e => e.businessType))];
+
+        const businessTypes = typeNames.map(name => {
+            const rows = selections.filter(e => e.businessType === name);
+            const people = new Set(
+                rows.map(e => e.email || ("visitor:" + e.vid))
+            );
+
+            return { type: name, selections: rows.length, people: people.size };
+        }).sort((a, b) => b.selections - a.selections);
+
+        const revenueByCurrency = {};
+        const byService = new Map();
+
+        orders.forEach(order => {
+            const currency = order.currency || "EGP";
+            const amount = Number(order.amount) || 0;
+
+            revenueByCurrency[currency] =
+                (revenueByCurrency[currency] || 0) + amount;
+
+            const row = byService.get(order.service) ||
+                { service: order.service, count: 0, revenue: 0, currency };
+
+            row.count += 1;
+            row.revenue += amount;
+            byService.set(order.service, row);
+        });
+
+        const orderStatuses = {};
+        countBy(orders, o => o.orderStatus || "Pending")
+            .forEach((value, key) => { orderStatuses[key] = value; });
+
+        const requestStatuses = {};
+        countBy(requests, r => r.requestStatus || "Unknown")
+            .forEach((value, key) => { requestStatuses[key] = value; });
+
+        return res.json({
+            success: true,
+            generatedAt: new Date().toISOString(),
+            trackingSince: analyticsEvents.length ? analyticsEvents[0].t : null,
+            visits: {
+                total: visits.length,
+                unique: new Set(visits.map(e => e.vid)).size,
+                perDay: days.map(day => ({ date: day, count: perDay.get(day) || 0 })),
+                topPages: [...perPage.entries()]
+                    .map(([page, count]) => ({ page, count }))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 8)
+            },
+            users: {
+                total: users.length,
+                lastWeek: users.filter(
+                    u => Date.parse(u.createdAt) >= weekAgo
+                ).length
+            },
+            businessTypes,
+            orders: {
+                total: orders.length,
+                revenueByCurrency,
+                byService: [...byService.values()]
+                    .sort((a, b) => b.count - a.count),
+                byStatus: orderStatuses
+            },
+            requests: {
+                total: requests.length,
+                byStatus: requestStatuses
+            },
+            messages: { total: messages.length }
+        });
+
+    } catch (error) {
+        console.error("Stats error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not build the statistics."
         });
     }
 });
